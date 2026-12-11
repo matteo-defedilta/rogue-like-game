@@ -33,11 +33,15 @@ Ogni idea nuova deve rafforzare almeno uno di questi pilastri. Se ne indebolisce
 Muoviti, schiva con i frame di invulnerabilità, colpisci, leggi il telegrafo del nemico, punisci le sue aperture.
 
 ### 3.2 Ciclo medio (20-35 minuti): la spedizione
-1. Dalla **bacheca dei contratti** scegli una caccia: bioma, mostro bersaglio, rango e modificatori.
+1. Dalla **bacheca dei contratti** scegli una caccia: bioma, mostro bersaglio, rango e modificatori. Prepari lo **zaino**: arma, armatura e consumabili presi dal magazzino (pozioni, bombe, trappole).
 2. Il bioma è una mappa di **stanze generate** (stile Isaac): combattimenti con mostri minori, stanze di raccolta, eventi, un negozio itinerante, una stanza con un mini-boss.
 3. Lungo la strada ottieni **potenziamenti temporanei** (vedi 5.2) che costruiscono la tua "build" per questa run.
 4. Segui le **tracce** del bersaglio fino alla sua arena e lo combatti.
-5. **Vittoria:** tieni tutto il bottino e ricevi la ricompensa del contratto. **Sconfitta:** perdi i materiali non messi al sicuro, ma tieni una parte del bottino e i progressi del bestiario.
+5. **Regola del bottino (come Monster Hunter):**
+   - **Vittoria:** ottieni il bottino del mostro bersaglio (corpo, parti rotte, ricompensa del contratto) più tutto ciò che hai raccolto per strada.
+   - **Sconfitta:** niente bottino del mostro bersaglio. Tieni i materiali raccolti per strada (mostri minori, raccolta) e i progressi del bestiario.
+   - **In entrambi i casi** perdi solo i consumabili che hai usato; quelli non usati tornano in magazzino.
+   - La tensione quindi non viene dalla paura di perdere tutto, ma dal **costo della preparazione**: ogni pozione usata è una pozione da ricomprare o ricraftare.
 
 ### 3.3 Ciclo lungo (ore): la progressione
 Materiali → nuove armi e armature → contratti di rango più alto → mostri più forti e materiali più rari → endgame.
@@ -49,7 +53,7 @@ Materiali → nuove armi e armature → contratti di rango più alto → mostri 
 - **Schivata:** scatto breve con frame di invulnerabilità e un piccolo tempo di recupero. È la meccanica difensiva principale.
 - **Azioni:** attacco, attacco pesante o caricato, abilità speciale dell'arma, schivata, uso di un oggetto (pozione, trappola).
 - **Feedback:** hitstop (micro-pausa all'impatto), scuotimento della camera, numeri di danno, flash sul nemico. In un action 2D il "game feel" conta quanto le meccaniche.
-- **Salute del giocatore:** barra di salute, cure limitate a cariche di pozione per run.
+- **Salute del giocatore:** barra di salute; ci si cura con le pozioni portate nello zaino o trovate nella run.
 - **Stati alterati:** veleno, paralisi, bruciatura, congelamento. Si accumulano colpendo con armi elementali, come in Monster Hunter.
 
 ### 4.1 Mostri e comportamento
@@ -72,8 +76,8 @@ La sfida di questo progetto è far convivere due tipi di progressione: il roguel
 
 ### 5.2 Progressione temporanea (run)
 - **Istinti:** potenziamenti scelti tra 3 opzioni dopo alcune stanze (alla Hades): +danno elementale, schivata che lascia una scia di fuoco, colpo critico dopo una schivata perfetta... Definiscono **come vinci** questa run.
-- **Consumabili trovati:** pozioni, bombe, trappole.
-- **Materiali raccolti** nello zaino della run, a rischio fino alla fine.
+- **Consumabili trovati:** pozioni, bombe, trappole trovate durante la run, che si aggiungono a quelli portati da casa.
+- **Materiali raccolti** per strada: restano tuoi anche se la caccia fallisce (vedi 3.2).
 
 ### 5.3 Equilibrio
 - La difficoltà dei contratti sale per **rango** (Basso, Alto, Maestro). L'equipaggiamento migliore apre il rango successivo, ma non rende banale quello attuale: i mostri dei ranghi alti scalano.
@@ -148,6 +152,12 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 - **2D disegnato** (non pixel art), prospettiva 3/4 dall'alto, contorni leggibili, palette per bioma.
 - Animazioni: inizialmente sprite sheet. Per i boss grandi valutiamo animazione a "cutout" (scheletro 2D di Godot), che costa molto meno di disegnare ogni frame.
 - **Fino al prototipo divertente: solo forme geometriche e placeholder.** L'arte si fa dopo aver validato il gameplay.
+- **Chi produce l'arte: decisione aperta**, da prendere entro la milestone M3. Opzioni:
+  1. **Asset pack** (itch.io, Unity/Humble bundle con licenza commerciale): economici e subito pronti, ma difficile avere uno stile coerente e mostri originali.
+  2. **Commissione a un artista 2D** per mostri, personaggio e biomi: il risultato migliore e più riconoscibile, è il costo maggiore. Si può limitare ai boss e usare pack per il resto.
+  3. **Strumenti assistiti** (generazione con IA come base, rifinita a mano): veloce per concept e placeholder evoluti. Su Steam va dichiarato e la qualità finale va curata con attenzione.
+  4. **Matteo impara gli strumenti** (Krita/Aseprite, animazione cutout in Godot): possibile per elementi semplici (UI, oggetti, effetti), difficile per i mostri.
+  Probabile soluzione mista: concept assistiti per decidere lo stile, poi un artista per i boss e pack per ambienti e UI.
 - Audio: effetti d'impatto curati fin da subito, musica per bioma e per i boss.
 
 ## 13. Roadmap
@@ -161,10 +171,15 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | **M4 · Contenuti** | 3 biomi, armature, varianti, rango Alto | Pagina Steam e demo pubblica |
 | **M5 · Endgame e lancio** | Minaccia, rango Maestro, rifinitura, localizzazione | Early Access |
 
-## 14. Domande aperte
+## 14. Decisioni prese
 
-1. **Co-op:** il gioco è solo single player? Monster Hunter vive di cooperativa, ma l'online moltiplica i costi di sviluppo. Proposta: single player all'inizio, con l'architettura che non escluda una co-op locale in futuro.
-2. **Morte nella run:** quanta parte del bottino si perde? Proposta iniziale: si tiene il 30% dei materiali raccolti, scelti a caso.
-3. **Arte definitiva:** chi la produce? Artista su commissione, asset pack, strumenti di generazione? Decide molto del budget e dello stile finale.
-4. **Armature nell'MVP:** servono già in M2 o bastano le armi?
-5. **Titolo e ambientazione:** tono serio-epico o più leggero e colorato?
+| Data | Decisione |
+|---|---|
+| 12/2026 | **Solo single player** per ora. Niente co-op in programma. |
+| 12/2026 | **Bottino alla Monster Hunter:** con la sconfitta perdi solo i consumabili usati e il bottino del bersaglio, non quello raccolto per strada (sezione 3.2). |
+
+## 15. Domande aperte
+
+1. **Arte definitiva:** chi la produce? Opzioni nella sezione 12.
+2. **Armature nell'MVP:** servono già in M2 o bastano le armi?
+3. **Titolo e ambientazione:** tono serio-epico o più leggero e colorato?
