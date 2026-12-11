@@ -1,0 +1,142 @@
+# CLAUDE.md
+
+Guida per Claude (e per chiunque sviluppi questo progetto). Leggila prima di ogni modifica.
+
+## Il progetto
+
+Roguelike action 2D dall'alto (stile Hades / The Binding of Isaac) fuso con il ciclo di Monster Hunter: cacce a mostri, materiali, forgia di armi, progressione permanente e alta rigiocabilità. Solo PC/Steam.
+
+- Design completo: [`docs/GDD.md`](docs/GDD.md). È la fonte di verità sul **cosa**; questo file spiega il **come**.
+- Matteo (proprietario) è uno sviluppatore web esperto ma nuovo al game dev. Spiega le scelte specifiche dei giochi o di Godot in modo semplice, con paragoni al web quando aiutano.
+- Claude scrive la maggior parte del codice. Matteo prova le build in Godot e dà feedback sul feeling di gioco.
+
+## Stack
+
+- **Godot 4.8 stable**, linguaggio **GDScript** con tipizzazione statica.
+- Renderer **Compatibility** (OpenGL): il più leggero e compatibile per un gioco 2D. Si può passare a Forward+ se serviranno effetti avanzati.
+- Risoluzione di base 1920×1080, stretch `canvas_items`, aspect `expand`.
+- Nessun plugin esterno per ora.
+
+## Comandi
+
+```bash
+# Importa il progetto (genera la cache .godot/ e i file .uid)
+godot --headless --path . --import
+
+# Test (uscita 1 se qualcosa fallisce)
+godot --headless --path . -s res://tests/run_tests.gd
+
+# Avvio rapido senza finestra per scovare errori di caricamento
+godot --headless --path . --quit-after 30
+```
+
+Prima di aprire una PR: i test passano e l'avvio headless non stampa `ERROR` o `SCRIPT ERROR`.
+
+## Struttura delle cartelle
+
+```
+data/                 Contenuti del gioco come Resource .tres (solo dati, niente logica)
+  items/              un file per oggetto/materiale (ItemData)
+  monsters/           un file per mostro (MonsterData, con loot e parti)
+  weapons/            un file per arma (WeaponData, con ricetta)
+scripts/
+  core/               enum e costanti condivise (GameEnums)
+  data/               classi Resource che descrivono i contenuti
+  autoload/           singleton globali (Events, Database, Profile)
+  systems/            logica pura e testabile (Inventory, Crafting, poi Run, Combat...)
+  components/         nodi riutilizzabili da comporre nelle scene (Health, Hitbox, Hurtbox...)
+  debug/              strumenti di sviluppo
+scenes/
+  player/ monsters/ weapons/ rooms/ ui/ hub/ debug/
+assets/
+  sprites/ audio/ fonts/ shaders/
+tests/
+  run_tests.gd        runner minimale
+  unit/test_*.gd      test (estendono TestCase)
+docs/                 GDD e altri documenti di design
+```
+
+## Architettura
+
+### 1. Data-driven: i contenuti sono dati
+Mostri, oggetti, armi (e poi armature, biomi, Istinti) sono **Resource** salvate come `.tres` in `data/`. Pensale come record JSON tipizzati e modificabili dall'Inspector di Godot.
+- Aggiungere un contenuto = aggiungere un file `.tres`. Il codice non va toccato.
+- La classe in `scripts/data/` definisce solo campi e piccoli metodi di calcolo (es. `LootTable.roll`).
+- Le scene (sprite, animazioni, IA) sono collegate dai dati tramite campi `scene: PackedScene`.
+- Ogni contenuto ha un `id: StringName` unico e stabile, usato nei salvataggi. **Non rinominare un id** già usato: si rompono i salvataggi.
+
+### 2. Autoload (singleton globali)
+Sono l'equivalente di servizi globali. Pochi e con responsabilità chiare:
+
+| Autoload | Ruolo |
+|---|---|
+| `Events` | Bus di segnali tra sistemi lontani (UI, audio, statistiche). Tra nodi vicini usa segnali diretti. |
+| `Database` | Carica `data/` all'avvio e fornisce lookup per id (`Database.get_item(&"gruvak_hide")`). Sola lettura. |
+| `Profile` | Progressione permanente: magazzino, monete, armi possedute. Salva/carica JSON in `user://`. |
+
+Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile testare.
+
+### 3. Scene e composizione
+- Un'entità (giocatore, mostro) è una scena composta da **componenti** riutilizzabili (`HealthComponent`, `Hitbox`, `Hurtbox`, `StateMachine`) invece di ereditarietà profonda.
+- Regola d'oro: **chiama verso il basso, segnala verso l'alto.** Un padre chiama i metodi dei figli; un figlio emette segnali e non conosce il padre.
+- La logica di gioco che non ha bisogno di nodi va in `scripts/systems/` come classi `RefCounted` o funzioni statiche, così si testa senza avviare scene.
+
+### 4. Salvataggi
+- JSON in `user://profile.json`, con campo `version`. Se cambia il formato, incrementa `SAVE_VERSION` e aggiungi la migrazione in `Profile.load_dict`.
+- Si salvano solo id e numeri, mai Resource intere.
+
+### 5. Casualità
+- Ogni funzione casuale riceve un `RandomNumberGenerator` come parametro. Così una run è riproducibile da un seed (utile per debug, bug report e cacce settimanali).
+
+### Layer di collisione (2D physics)
+| # | Nome | Uso |
+|---|---|---|
+| 1 | world | muri, ostacoli |
+| 2 | player | corpo del giocatore |
+| 3 | monsters | corpo dei mostri |
+| 4 | player_hitbox | colpi del giocatore |
+| 5 | monster_hitbox | colpi dei mostri |
+| 6 | pickups | oggetti raccoglibili |
+
+### Input (azioni già definite in project.godot)
+`move_left/right/up/down`, `attack`, `heavy_attack`, `dodge`, `special`, `use_item`, `interact`, `pause`. Ognuna ha tastiera/mouse e gamepad. Nel codice usa sempre i nomi delle azioni, mai tasti diretti.
+
+## Stile del codice
+
+- Segui la [GDScript style guide](https://docs.godotengine.org/en/stable/tutorials/scripting/gdscript/gdscript_styleguide.html).
+- **Tipizzazione statica ovunque**: `var hp: int`, `func f(x: float) -> void`, `Array[ItemData]`, `Dictionary[StringName, int]`. Il progetto segnala le dichiarazioni non tipizzate.
+- File e cartelle in `snake_case`, `class_name` in `PascalCase`, segnali al passato (`monster_killed`), privati con `_` iniziale.
+- Indentazione con **tab** (standard Godot).
+- **Lingua:** identificatori (variabili, classi, id dei contenuti) sempre in inglese; commenti e documentazione in italiano. I testi del gioco andranno in file di traduzione (IT/EN) prima della beta.
+- Enum condivisi in `GameEnums`: aggiungi valori **solo in fondo** (i `.tres` salvano gli enum come numeri).
+
+## File di Godot: cosa fare e cosa no
+
+- Commita `project.godot`, `.tscn`, `.tres`, `.gd`, `.gd.uid`, `*.import`. Non commitare `.godot/` (è cache).
+- Scrivi i `.tres` in formato testo, mai `.res` binario: devono essere leggibili nelle PR.
+- Per creare molte Resource è più sicuro uno script che usa `ResourceSaver.save` che scrivere `.tres` a mano.
+- Non modificare a mano i `.uid` né gli id `ExtResource`/`SubResource` dentro i file di scena.
+- Dopo aver creato script nuovi, esegui `--import` per far generare i `.uid`, e commitali.
+
+## Come aggiungere contenuti
+
+**Nuovo materiale:** crea `data/items/<id>.tres` (ItemData) con id, nome, descrizione, rarità, valore.
+
+**Nuovo mostro:** crea `data/monsters/<id>.tres` (MonsterData) con statistiche, moltiplicatori elementali, `body_loot` e `parts` con il loro `break_loot`. Crea prima i materiali che usa.
+
+**Nuova arma:** crea `data/weapons/<id>.tres` (WeaponData). Se è un potenziamento, imposta `upgrades_from` (stesso `weapon_type`) e una `recipe`.
+
+Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id duplicati, riferimenti vuoti e valori incoerenti.
+
+## Flusso di lavoro
+
+- Branch per ogni attività, PR piccole e con uno scopo solo, descritte in italiano.
+- Ogni PR spiega **come provarla** in Godot (quale scena aprire, cosa premere, cosa aspettarsi).
+- Le decisioni di design vanno nel GDD nella stessa PR che le implementa.
+- Non cambiare i pilastri del GDD (sezione 2) senza l'approvazione di Matteo.
+- Prima il gameplay, poi l'arte: fino alla milestone M3 si usano placeholder geometrici.
+- Prima di dichiarare finito un lavoro: test verdi, avvio headless pulito, e per il gameplay uno screenshot o una descrizione di cosa si vede.
+
+## Scena di avvio attuale
+
+`scenes/debug/data_lab.tscn`, il "Laboratorio dati": simula cacce, mostra il loot e permette di forgiare. Serve a verificare i sistemi dati finché non esiste il gameplay. Sarà sostituita dal menu principale.

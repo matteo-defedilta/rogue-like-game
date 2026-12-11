@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_amount.gd" id="1_y10d3"]
+[ext_resource type="Resource" path="res://data/items/thornrat_quill.tres" id="2_nipbp"]
+[ext_resource type="Resource" path="res://data/items/iron_ore.tres" id="3_fiiyv"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="4_oi7qd"]
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="5_8785t"]
+[ext_resource type="Resource" path="res://data/weapons/wooden_bow.tres" id="6_0tuc0"]
+
+[sub_resource type="Resource" id="Resource_3nt5t"]
+script = ExtResource("1_y10d3")
+item = ExtResource("2_nipbp")
+amount = 6
+
+[sub_resource type="Resource" id="Resource_mmfyf"]
+script = ExtResource("1_y10d3")
+item = ExtResource("3_fiiyv")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_jxqa4"]
+script = ExtResource("4_oi7qd")
+ingredients = Array[ExtResource("1_y10d3")]([SubResource("Resource_3nt5t"), SubResource("Resource_mmfyf")])
+coin_cost = 200
+
+[resource]
+script = ExtResource("5_8785t")
+id = &"thornrat_bow"
+display_name = "Arco aculeato"
+description = "Corda intrecciata di aculei: le frecce avvelenano il bersaglio."
+weapon_type = 2
+rarity = 1
+attack = 28
+element = 5
+element_power = 12
+recipe = SubResource("Resource_jxqa4")
+upgrades_from = ExtResource("6_0tuc0")

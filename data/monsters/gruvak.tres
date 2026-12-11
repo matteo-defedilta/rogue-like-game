@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="1_33bgy"]
+[ext_resource type="Resource" path="res://data/items/gruvak_hide.tres" id="2_vf8fr"]
+[ext_resource type="Resource" path="res://data/items/gruvak_tusk.tres" id="3_4x20r"]
+[ext_resource type="Resource" path="res://data/items/gruvak_plate.tres" id="4_i53ik"]
+[ext_resource type="Resource" path="res://data/items/gruvak_gem.tres" id="5_pesuw"]
+[ext_resource type="Script" path="res://scripts/data/item_amount.gd" id="6_5mjj6"]
+[ext_resource type="Script" path="res://scripts/data/loot_table.gd" id="7_hrory"]
+[ext_resource type="Script" path="res://scripts/data/monster_part_data.gd" id="8_2llru"]
+[ext_resource type="Script" path="res://scripts/data/monster_data.gd" id="9_hcdv2"]
+
+[sub_resource type="Resource" id="Resource_h8853"]
+script = ExtResource("1_33bgy")
+item = ExtResource("2_vf8fr")
+weight = 60.0
+max_amount = 2
+
+[sub_resource type="Resource" id="Resource_vd6f2"]
+script = ExtResource("1_33bgy")
+item = ExtResource("3_4x20r")
+weight = 28.0
+
+[sub_resource type="Resource" id="Resource_av81x"]
+script = ExtResource("1_33bgy")
+item = ExtResource("4_i53ik")
+weight = 10.0
+
+[sub_resource type="Resource" id="Resource_rvvw7"]
+script = ExtResource("1_33bgy")
+item = ExtResource("5_pesuw")
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_j7tsy"]
+script = ExtResource("6_5mjj6")
+item = ExtResource("2_vf8fr")
+
+[sub_resource type="Resource" id="Resource_i1cx8"]
+script = ExtResource("7_hrory")
+entries = Array[ExtResource("1_33bgy")]([SubResource("Resource_h8853"), SubResource("Resource_vd6f2"), SubResource("Resource_av81x"), SubResource("Resource_rvvw7")])
+rolls = 3
+guaranteed = Array[ExtResource("6_5mjj6")]([SubResource("Resource_j7tsy")])
+
+[sub_resource type="Resource" id="Resource_kpcwj"]
+script = ExtResource("1_33bgy")
+item = ExtResource("3_4x20r")
+weight = 75.0
+
+[sub_resource type="Resource" id="Resource_l7wf2"]
+script = ExtResource("1_33bgy")
+item = ExtResource("2_vf8fr")
+weight = 25.0
+
+[sub_resource type="Resource" id="Resource_rdppw"]
+script = ExtResource("7_hrory")
+entries = Array[ExtResource("1_33bgy")]([SubResource("Resource_kpcwj"), SubResource("Resource_l7wf2")])
+
+[sub_resource type="Resource" id="Resource_7y061"]
+script = ExtResource("8_2llru")
+id = &"snout"
+display_name = "Muso"
+break_damage = 180
+damage_multiplier = 1.3
+break_loot = SubResource("Resource_rdppw")
+
+[sub_resource type="Resource" id="Resource_lge6s"]
+script = ExtResource("1_33bgy")
+item = ExtResource("4_i53ik")
+weight = 70.0
+
+[sub_resource type="Resource" id="Resource_6igm4"]
+script = ExtResource("1_33bgy")
+item = ExtResource("3_4x20r")
+weight = 25.0
+
+[sub_resource type="Resource" id="Resource_kii3j"]
+script = ExtResource("1_33bgy")
+item = ExtResource("5_pesuw")
+weight = 5.0
+
+[sub_resource type="Resource" id="Resource_iqysi"]
+script = ExtResource("7_hrory")
+entries = Array[ExtResource("1_33bgy")]([SubResource("Resource_lge6s"), SubResource("Resource_6igm4"), SubResource("Resource_kii3j")])
+
+[sub_resource type="Resource" id="Resource_giyko"]
+script = ExtResource("8_2llru")
+id = &"back_plate"
+display_name = "Corazza dorsale"
+break_damage = 300
+damage_multiplier = 0.7
+break_loot = SubResource("Resource_iqysi")
+
+[resource]
+script = ExtResource("9_hcdv2")
+id = &"gruvak"
+display_name = "Gruvak"
+description = "Enorme cinghiale corazzato che domina il sottobosco. Carica a testa bassa e scava trincee con le zanne."
+is_boss = true
+max_health = 1200
+move_speed = 110.0
+contact_damage = 25
+element_multipliers = Dictionary[int, float]({
+1: 0.6,
+3: 1.4
+})
+body_loot = SubResource("Resource_i1cx8")
+parts = Array[ExtResource("8_2llru")]([SubResource("Resource_7y061"), SubResource("Resource_giyko")])

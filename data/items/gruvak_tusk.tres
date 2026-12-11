@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_ng3gg"]
+
+[resource]
+script = ExtResource("1_ng3gg")
+id = &"gruvak_tusk"
+display_name = "Zanna di Gruvak"
+description = "Zanna ricurva, si ottiene soprattutto rompendo il muso del Gruvak."
+rarity = 1
+sell_value = 90

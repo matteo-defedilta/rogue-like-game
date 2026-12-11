@@ -1,0 +1,14 @@
+# Normalizza i file di testo a LF (Godot lavora meglio così, anche su Windows)
+* text=auto eol=lf
+
+# Binari
+*.png binary
+*.jpg binary
+*.webp binary
+*.ogg binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary
+*.psd binary
+*.kra binary
