@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_yrelr"]
+
+[resource]
+script = ExtResource("1_yrelr")
+id = &"gruvak_gem"
+display_name = "Gemma di Gruvak"
+description = "Una gemma calda formata nel corpo dei Gruvak più vecchi. Rarissima."
+rarity = 3
+sell_value = 800

@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_amount.gd" id="1_rnmy3"]
+[ext_resource type="Resource" path="res://data/items/gruvak_tusk.tres" id="2_44tcn"]
+[ext_resource type="Resource" path="res://data/items/gruvak_plate.tres" id="3_et7dn"]
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="4_end87"]
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="5_herl1"]
+[ext_resource type="Resource" path="res://data/weapons/iron_dual_blades.tres" id="6_dc0bf"]
+
+[sub_resource type="Resource" id="Resource_q0tdc"]
+script = ExtResource("1_rnmy3")
+item = ExtResource("2_44tcn")
+amount = 2
+
+[sub_resource type="Resource" id="Resource_47omo"]
+script = ExtResource("1_rnmy3")
+item = ExtResource("3_et7dn")
+
+[sub_resource type="Resource" id="Resource_o4p7u"]
+script = ExtResource("4_end87")
+ingredients = Array[ExtResource("1_rnmy3")]([SubResource("Resource_q0tdc"), SubResource("Resource_47omo")])
+coin_cost = 350
+
+[resource]
+script = ExtResource("5_herl1")
+id = &"gruvak_dual_blades"
+display_name = "Zanne gemelle"
+description = "Due zanne di Gruvak affilate a mano. Mordono con forza sorprendente."
+weapon_type = 1
+rarity = 1
+attack = 21
+crit_chance = 0.1
+recipe = SubResource("Resource_o4p7u")
+upgrades_from = ExtResource("6_dc0bf")

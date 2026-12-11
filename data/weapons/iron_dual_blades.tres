@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_pty4u"]
+
+[resource]
+script = ExtResource("1_pty4u")
+id = &"iron_dual_blades"
+display_name = "Lame gemelle di ferro"
+description = "Raffiche di colpi rapidi, perfette per applicare elementi."
+weapon_type = 1
+attack = 14
+crit_chance = 0.05

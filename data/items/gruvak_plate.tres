@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_00wrv"]
+
+[resource]
+script = ExtResource("1_00wrv")
+id = &"gruvak_plate"
+display_name = "Placca dorsale di Gruvak"
+description = "Placca ossea durissima. Rara: rompi la corazza sulla schiena per aumentare le probabilità."
+rarity = 2
+sell_value = 250

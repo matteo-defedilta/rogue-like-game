@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="MonsterData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/drop_entry.gd" id="1_1l34k"]
+[ext_resource type="Resource" path="res://data/items/thornrat_quill.tres" id="2_ty25d"]
+[ext_resource type="Resource" path="res://data/items/iron_ore.tres" id="3_d0p21"]
+[ext_resource type="Script" path="res://scripts/data/item_amount.gd" id="4_5q40v"]
+[ext_resource type="Script" path="res://scripts/data/loot_table.gd" id="5_snyx5"]
+[ext_resource type="Script" path="res://scripts/data/monster_part_data.gd" id="6_5576b"]
+[ext_resource type="Script" path="res://scripts/data/monster_data.gd" id="7_gva1t"]
+
+[sub_resource type="Resource" id="Resource_ivcry"]
+script = ExtResource("1_1l34k")
+item = ExtResource("2_ty25d")
+weight = 80.0
+max_amount = 2
+
+[sub_resource type="Resource" id="Resource_1o7s5"]
+script = ExtResource("1_1l34k")
+item = ExtResource("3_d0p21")
+weight = 20.0
+
+[sub_resource type="Resource" id="Resource_mljxh"]
+script = ExtResource("5_snyx5")
+entries = Array[ExtResource("1_1l34k")]([SubResource("Resource_ivcry"), SubResource("Resource_1o7s5")])
+
+[resource]
+script = ExtResource("7_gva1t")
+id = &"thornrat"
+display_name = "Rattospino"
+description = "Piccolo roditore coperto di aculei. Attacca in branchi e rotola contro le prede."
+max_health = 40
+move_speed = 140.0
+contact_damage = 6
+element_multipliers = Dictionary[int, float]({
+1: 1.5,
+2: 0.8
+})
+body_loot = SubResource("Resource_mljxh")
