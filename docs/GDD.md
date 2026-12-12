@@ -216,10 +216,12 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 - **Pixel art**, prospettiva 3/4 dall'alto, palette colorata per bioma, contorni leggibili. *(Decisione di Matteo, 12/2026: sostituisce il precedente "2D disegnato".)*
 - **Chi produce l'arte: Claude, con la skill Codixel** (`.claude/skills/codixel`, MIT). Gli sprite si disegnano scrivendo codice (script Node in `tools/art/`), quindi si possono rigenerare e ritoccare come il resto del progetto.
   - **Mostri e personaggi partono da un'immagine di riferimento** fornita da Matteo (uno schizzo suo, un'immagine CC0/CC-BY o un concept con licenza adatta): Claude la converte in pixel, ci mette le ossa (rig) e la anima. Disegnati da zero vengono troppo semplici.
+  - **Il riferimento può essere un modello 3D con licenza libera** (CC0/CC-BY, es. da Sketchfab): Claude lo posa e lo renderizza in Blender da quattro direzioni, uno strato per ogni parte rompibile, e Codixel converte i render in pixel art con palette e griglia comuni. È la strada che dà i risultati migliori per i mostri (primo esempio: il Gruvak, 12/2026). Procedura in `tools/art/README.md`.
   - **Ambienti, oggetti, icone ed effetti** si disegnano direttamente in codice, senza riferimenti.
   - Ogni pezzo passa prima da un'**anteprima** (foglio di confronto e GIF) approvata da Matteo; solo dopo diventa sprite sheet del gioco.
   - Ogni riferimento usato va in `CREDITS.md` con la sua fonte e licenza.
-- Animazioni: sprite sheet generati dagli script (ossa e curve di easing di Codixel).
+- Animazioni: sprite sheet generati dagli script (pose del modello 3D, oppure ossa e curve di easing di Codixel).
+- I contenuti generati con IA (es. il modello del Gruvak, fatto con Tripo AI) vanno dichiarati su Steam.
 - **Placeholder attuali:** sprite **pixel art LPC** (Liberated Pixel Cup) presi da OpenGameArt, in vista 3/4. Licenza CC-BY-SA/GPL: vanno citati gli autori (`assets/sprites/lpc/CREDITS_LPC.md`) e vanno sostituiti man mano dagli sprite Codixel, tutti prima del lancio.
 - Audio: effetti d'impatto curati fin da subito, musica per bioma e per i mostri grandi.
 
