@@ -36,6 +36,9 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke/combat_bot.gd -- 2
 # Rigenera gli effetti sonori placeholder (serve numpy)
 python3 tools/generate_sfx.py
 
+# Anteprima di stile del Gruvak disegnato con Codixel (serve Node; scrive tools/art/gruvak_preview.png)
+node tools/art/gruvak_preview.js
+
 # Riscarica e ricompone gli sprite placeholder LPC (serve Pillow; rete verso github.com e opengameart.org)
 python3 tools/build_lpc_sprites.py
 ```
@@ -69,6 +72,8 @@ tests/
   unit/test_*.gd      test (estendono TestCase)
   smoke/              bot che gioca una caccia (prova di fumo, non fa parte dei test unitari)
 tools/                script di supporto fuori da Godot (es. generatore di suoni)
+  art/                script Node che disegnano sprite con Codixel
+.claude/skills/codixel/  skill Codixel (MIT): pixel art scritta in codice, vedi UPSTREAM.md
 docs/                 GDD e altri documenti di design
 CREDITS.md            fonti e licenze di ogni asset
 ```
@@ -169,7 +174,7 @@ Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id 
 - Ogni PR spiega **come provarla** in Godot (quale scena aprire, cosa premere, cosa aspettarsi).
 - Le decisioni di design vanno nel GDD nella stessa PR che le implementa.
 - Non cambiare i pilastri del GDD (sezione 2) senza l'approvazione di Matteo.
-- Prima il gameplay, poi l'arte: fino alla milestone M3 si usano placeholder (sprite pixel art LPC, vedi `assets/sprites/lpc/`). Ogni asset esterno va in `CREDITS.md` con autore e licenza.
+- Arte: pixel art disegnata da Claude con la skill Codixel (`.claude/skills/codixel`), mostri e personaggi a partire da un riferimento di Matteo (GDD sezione 14). Prima un'anteprima approvata, poi lo sprite sheet. Finché uno sprite non è pronto restano i placeholder LPC (`assets/sprites/lpc/`). Ogni asset o riferimento esterno va in `CREDITS.md` con autore e licenza.
 - Prima di dichiarare finito un lavoro: test verdi, avvio headless pulito, e per il gameplay uno screenshot o una descrizione di cosa si vede.
 
 ## Scena di avvio attuale
