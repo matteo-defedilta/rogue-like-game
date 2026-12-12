@@ -56,7 +56,8 @@ func _physics_process(delta: float) -> void:
 	_release_all()
 
 	if _screenshot_path != "" and not _screenshot_times.is_empty() and _time >= _screenshot_times[0]:
-		var path := _screenshot_path.replace("%t", str(roundi(_screenshot_times.pop_front())))
+		var shot_time: float = _screenshot_times.pop_front()
+		var path := _screenshot_path.replace("%t", str(roundi(shot_time)))
 		get_viewport().get_texture().get_image().save_png(path)
 		print("screenshot: ", path)
 
@@ -72,7 +73,8 @@ func _physics_process(delta: float) -> void:
 		_finished = true
 		Engine.time_scale = 1.0
 		_arena.queue_free()
-		get_tree().quit.call_deferred()
+		# Qualche frame di attesa: l'audio libera i suoni fermati prima di chiudere.
+		get_tree().create_timer(1.5, true, false, true).timeout.connect(get_tree().quit)
 		return
 	if player.is_dead():
 		return

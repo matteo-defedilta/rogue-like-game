@@ -91,6 +91,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.INTRO:
 			if _state_time >= 1.3:
+				# Un attimo di respiro all'inizio per orientarsi.
+				_think_left = 1.8
 				_set_state(State.CHASE)
 		State.CHASE:
 			var to_target := target.global_position - global_position

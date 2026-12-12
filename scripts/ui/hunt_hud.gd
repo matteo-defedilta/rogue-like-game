@@ -136,10 +136,12 @@ func show_results(success: bool, loot: Array[ItemAmount], stats: Dictionary[Stri
 	box.add_child(row)
 	var retry := Button.new()
 	retry.text = "Caccia di nuovo (Invio)"
+	retry.add_theme_font_size_override("font_size", 24)
 	retry.pressed.connect(func() -> void: retry_requested.emit())
 	row.add_child(retry)
 	var lab := Button.new()
 	lab.text = "Laboratorio dati"
+	lab.add_theme_font_size_override("font_size", 24)
 	lab.pressed.connect(func() -> void: lab_requested.emit())
 	row.add_child(lab)
 	retry.grab_focus.call_deferred()
@@ -158,10 +160,9 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key := (event as InputEventKey).physical_keycode
-		if key == KEY_F1:
-			_help.visible = not _help.visible
+	var key_event := event as InputEventKey
+	if key_event != null and key_event.pressed and not key_event.echo and key_event.physical_keycode == KEY_F1:
+		_help.visible = not _help.visible
 	if event.is_action_pressed(&"pause") and not _results_panel.visible:
 		get_tree().paused = not get_tree().paused
 		_pause_panel.visible = get_tree().paused

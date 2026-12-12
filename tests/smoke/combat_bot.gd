@@ -9,7 +9,12 @@ extends SceneTree
 func _initialize() -> void:
 	# Il bot vero è in uno script separato: così viene compilato dopo gli autoload
 	# (Events, Database, Profile), che uno script lanciato con -s non vede.
-	var driver: Node = load("res://tests/smoke/combat_bot_driver.gd").new()
+	var driver_script: GDScript = load("res://tests/smoke/combat_bot_driver.gd")
+	if not driver_script.can_instantiate():
+		push_error("combat_bot_driver.gd non compila")
+		quit(1)
+		return
+	var driver: Node = driver_script.new()
 	driver.process_mode = Node.PROCESS_MODE_ALWAYS
 	root.add_child.call_deferred(driver)
 	driver.call_deferred(&"start", OS.get_cmdline_user_args())

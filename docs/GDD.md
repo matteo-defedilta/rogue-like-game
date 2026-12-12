@@ -1,7 +1,7 @@
 # Game Design Document
 
 > Titolo provvisorio: **Rogue-like Hunt**. Documento vivo: si aggiorna a ogni decisione di design.
-> Ultima revisione: dicembre 2026 · Versione 0.2 (dopo l'intervista di design)
+> Ultima revisione: dicembre 2026 · Versione 0.3 (prototipo di combattimento M1)
 
 ## 1. In una frase
 
@@ -97,11 +97,28 @@ Ogni mutazione aumenta la difficoltà e aggiunge al bottino **materiali "corrott
 - **Stati alterati:** veleno, paralisi, bruciatura, congelamento; si accumulano colpendo con armi elementali.
 - **Feedback:** hitstop, scuotimento della camera, numeri di danno, flash. In un action 2D il "game feel" conta quanto le meccaniche.
 
-### 6.1 Mostri
+### 6.1 Spadone nel prototipo (M1)
+- **Fendente** (attacco): se premi di nuovo durante il colpo, segue una **spazzata** larga. Combo di 2 colpi.
+- **Colpo caricato** (attacco pesante tenuto premuto): 3 livelli (subito, 0,7 s, 1,4 s), con bagliore e suono a ogni livello. Rilasci per colpire; oltre 2,3 s parte da solo. Il livello III vale 3 volte il fendente e danneggia le parti 1,8 volte di più. Mentre carichi cammini molto piano.
+- **Impegno:** un colpo iniziato non si annulla. La schivata diventa possibile solo nella seconda metà del recupero.
+- **Schivata:** scatto di 0,28 s, invulnerabile per 0,22 s, costa 25 di stamina su 100 (ricarica 45 al secondo dopo 0,4 s). Si passa attraverso i mostri. **Schivata perfetta** (colpo evitato nei primi 0,12 s): +30 stamina e un attimo di rallentatore.
+- **Pozioni:** 3, curano 60 PV su 150 dopo 0,9 s in cui cammini piano. Se vieni colpito mentre bevi, la pozione è persa (come in Monster Hunter).
+- Tutti i tempi e i valori stanno nei file `data/attacks/*.tres` e nell'Inspector delle scene: si tarano senza toccare il codice.
+
+### 6.2 Mostri
 - **Attacchi telegrafati** con anticipazione visibile.
 - **Parti rompibili** (1-3 per mostro grande): romperle dà materiali extra e cambia il comportamento.
 - **Fasi:** rabbia (più veloce, nuovi attacchi) e stanchezza (finestre di attacco più lunghe).
 - **Debolezze elementali**, rivelate nel bestiario.
+
+### 6.3 Gruvak nel prototipo (M1)
+Il "puzzle" del Gruvak (2400 PV):
+- **Carica:** una striscia rossa a terra mostra la traiettoria; il Gruvak segue il giocatore con lo sguardo per il 70% della preparazione, poi la direzione si blocca. Se sbatte contro un muro o una roccia resta **stordito per 2 s**: è l'apertura migliore, soprattutto per colpire il muso. Le rocce dell'arena servono a questo.
+- **Zannata:** da vicino, un ventaglio rosso davanti a sé. Fianchi e posteriore sono sicuri.
+- **Trincea:** scava e fa eruttare il terreno in una linea di cerchi rossi verso il giocatore.
+- **Rabbia** sotto metà salute: ruggisce, si colora di rosso, è più veloce, prepara gli attacchi il 25% più in fretta, concatena due cariche e la trincea si apre a ventaglio (3 linee).
+- **Parti:** *Muso* (punto debole, x1,3): rotto, la zannata diventa più corta e debole. *Corazza dorsale* (corazzata, x0,7): rotta, scopre la schiena, che diventa un punto debole (x1,25). Rompere una parte fa **vacillare** il Gruvak per 1,4 s e fa cadere subito un materiale.
+- Dopo ogni attacco c'è un **recupero** visibile: è la finestra per colpire. Mai lo stesso attacco tre volte di fila.
 
 ## 7. Armi
 
@@ -207,7 +224,7 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | Milestone | Obiettivo | Esito atteso |
 |---|---|---|
 | **M0 · Scheletro** ✓ | Struttura del progetto, sistemi dati, documentazione | Fatto |
-| **M1 · Prototipo di combattimento** | Giocatore con Spadone, stamina e schivata; Gruvak in un'arena con parti rompibili | Capire se combattere è divertente |
+| **M1 · Prototipo di combattimento** (in prova) | Giocatore con Spadone, stamina e schivata; Gruvak in un'arena con parti rompibili | Capire se combattere è divertente |
 | **M2 · Ciclo completo minimo** | Accampamento (menu), contratto, zaino, caccia di 6-8 stanze con bivi, bersaglio, bottino, forgia di armi e **armature con abilità** | Il ciclo intero giocabile |
 | **M3 · Vertical slice** | 1 bioma completo, 3 armi, 4-5 mostri, mutazioni, eventi, Istinti, decisione e prime prove sull'arte | Una demo da far provare |
 | **M4 · Contenuti** | 3 biomi, gemme, intrusi, rango alto, storia | Pagina Steam e demo pubblica |
@@ -226,6 +243,8 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | 12/2026 | Una sola arma per caccia; 3 armi alla demo, 6 al lancio; stamina generosa; ritmo misto (pesanti impegnano, leggere reattive). |
 | 12/2026 | Moneta: lire. Nessuna rete di sicurezza sui drop rari, ma probabilità leggermente più alte di MH. |
 | 12/2026 | Endgame: mostri Corrotti, Corruzione 1-20, bestiario, collezione, gemma perfetta, trofei; caccia settimanale dopo il lancio. |
+| 12/2026 | Prototipo M1: grafica geometrica disegnata da codice ed effetti sonori sintetizzati (CC0) finché non si decide l'arte. Valori di partenza dello spadone e del Gruvak nelle sezioni 6.1 e 6.3, da tarare giocando. |
+| 12/2026 | Il bottino delle parti rotte cade a terra subito (feedback immediato), ma si tiene solo se la caccia riesce. A fine caccia ciò che è rimasto a terra viene raccolto in automatico. |
 
 ## 17. Domande aperte
 
