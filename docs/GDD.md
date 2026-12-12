@@ -215,7 +215,7 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 
 - **2D disegnato** (non pixel art), prospettiva 3/4 dall'alto, palette colorata per bioma, contorni leggibili.
 - Animazioni: sprite sheet; per i mostri grandi valutiamo l'animazione **cutout** (scheletro 2D di Godot), che costa molto meno di disegnare ogni frame.
-- **Fino al prototipo divertente: solo forme geometriche e placeholder.**
+- **Fino alla decisione sull'arte: solo placeholder.** Dal 12/2026 i placeholder sono sprite **pixel art LPC** (Liberated Pixel Cup) presi da OpenGameArt: famiglia coerente in vista 3/4 con personaggi, animali e tile. Non sono lo stile finale (che resta 2D disegnato): servono a rendere il prototipo leggibile e credibile. Licenza CC-BY-SA/GPL: vanno citati gli autori (`assets/sprites/lpc/CREDITS_LPC.md`) e vanno sostituiti prima del lancio.
 - **Chi produce l'arte: decisione aperta**, da prendere entro la milestone M3. Opzioni:
   1. **Asset pack** con licenza commerciale: economici e subito pronti, ma difficile avere uno stile coerente e mostri originali.
   2. **Commissione a un artista 2D**: il risultato migliore, al costo maggiore. Si può limitare ai mostri grandi.
@@ -250,6 +250,7 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | 12/2026 | Endgame: mostri Corrotti, Corruzione 1-20, bestiario, collezione, gemma perfetta, trofei; caccia settimanale dopo il lancio. |
 | 12/2026 | Prototipo M1: grafica geometrica disegnata da codice ed effetti sonori sintetizzati (CC0) finché non si decide l'arte. Valori di partenza dello spadone e del Gruvak nelle sezioni 6.1 e 6.3, da tarare giocando. |
 | 12/2026 | Vista 3/4 obliqua (stile Isaac/Gungeon) al posto della vista dall'alto pura; scartato l'isometrico stile Hades perché costa molto di più in codice e arte. |
+| 12/2026 | Placeholder grafici: dalle forme geometriche agli sprite LPC (cacciatore, Gruvak = "LPC Wild Boar" corazzato, erba, rocce e alberi). Le parti rompibili del Gruvak sono strati separati: elmo del muso e corazza dorsale spariscono quando si rompono. |
 | 12/2026 | Il bottino delle parti rotte cade a terra subito (feedback immediato), ma si tiene solo se la caccia riesce. A fine caccia ciò che è rimasto a terra viene raccolto in automatico. |
 
 ## 17. Domande aperte

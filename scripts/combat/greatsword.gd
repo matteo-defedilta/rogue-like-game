@@ -131,6 +131,21 @@ func cancel() -> void:
 	_current_level = 0
 
 
+func pose() -> Pose:
+	match state:
+		State.CHARGING:
+			return Pose.WINDUP
+		State.SWING:
+			match phase:
+				Phase.STARTUP:
+					return Pose.WINDUP
+				Phase.ACTIVE:
+					return Pose.STRIKE
+				_:
+					return Pose.RECOVER
+	return Pose.FREE
+
+
 func charge_level() -> int:
 	return _current_level if state == State.CHARGING else 0
 
