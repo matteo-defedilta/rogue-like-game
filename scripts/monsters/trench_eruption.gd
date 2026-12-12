@@ -23,6 +23,8 @@ func setup(p_attack: AttackData, p_hit: HitData, p_delay: float) -> void:
 
 func _ready() -> void:
 	_hitbox.set_sector(attack.reach, 360.0)
+	# Il terreno erutta sotto i piedi: le rocce non riparano.
+	_hitbox.blocked_by_world = false
 	_hitbox.hit_landed.connect(func(h: HitData, _hb: Hurtbox) -> void: hit_landed.emit(h))
 
 

@@ -68,6 +68,7 @@ func _spawn_player() -> void:
 	player.attack_landed.connect(_on_player_attack_landed)
 	player.hurt.connect(_on_player_hurt)
 	player.perfect_dodged.connect(_on_perfect_dodge)
+	player.attack_deflected.connect(_on_attack_deflected)
 	player.died.connect(_on_player_died)
 	player.sound_requested.connect(sfx.play)
 
@@ -133,6 +134,12 @@ func _on_part_broken(part: MonsterPartData, at: Vector2) -> void:
 	feel.hitstop(0.18)
 	Events.monster_part_broken.emit(monster.data, part)
 	_spill_loot(HuntRewards.roll_part(part, rng), at)
+
+
+func _on_attack_deflected(at: Vector2) -> void:
+	camera.add_trauma(0.25)
+	feel.hitstop(0.05)
+	Sparks.spawn(effects, at)
 
 
 func _on_player_hurt(_amount: int) -> void:

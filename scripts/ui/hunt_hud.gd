@@ -9,7 +9,7 @@ signal lab_requested
 
 const HELP_TEXT := """[b]Comandi[/b]  (F1 nasconde)
 WASD  muoviti      Mouse  mira
-Clic sinistro  fendente (premi ancora: spazzata)
+Clic sinistro  fendente, combo L-L-L o L-L-R
 Clic destro  tieni premuto per caricare (3 livelli), rilascia
 Spazio  schivata (all'ultimo istante: perfetta)
 R  pozione      Esc  pausa"""

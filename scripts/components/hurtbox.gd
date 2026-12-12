@@ -25,6 +25,15 @@ func get_target() -> Node:
 	return owner if owner != null else get_parent()
 
 
+## Centro della forma di collisione (la Hurtbox di una parte è spostata rispetto al nodo).
+func get_center() -> Vector2:
+	for child in get_children():
+		var shape := child as CollisionShape2D
+		if shape != null:
+			return shape.global_position
+	return global_position
+
+
 func receive_hit(hit: HitData) -> void:
 	if invulnerable:
 		hit_evaded.emit(hit, self)

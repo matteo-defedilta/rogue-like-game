@@ -98,11 +98,15 @@ Ogni mutazione aumenta la difficoltà e aggiunge al bottino **materiali "corrott
 - **Feedback:** hitstop, scuotimento della camera, numeri di danno, flash. In un action 2D il "game feel" conta quanto le meccaniche.
 
 ### 6.1 Spadone nel prototipo (M1)
-- **Fendente** (attacco): se premi di nuovo durante il colpo, segue una **spazzata** larga. Combo di 2 colpi.
+- **Combo** (premi il tasto successivo durante il colpo o all'inizio del recupero; i colpi alternano il verso):
+  - **L → L → L:** Fendente, Spazzata, **Colpo discendente** (finale potente, x1,7).
+  - **L → L → R:** Fendente, Spazzata, **Montante** (rompe bene le parti, x1,6 sulle parti).
+  - **L → R:** Fendente e poi **carica di slancio**, che parte già dal livello II.
 - **Colpo caricato** (attacco pesante tenuto premuto): 3 livelli (subito, 0,7 s, 1,4 s), con bagliore e suono a ogni livello. Rilasci per colpire; oltre 2,3 s parte da solo. Il livello III vale 3 volte il fendente e danneggia le parti 1,8 volte di più. Mentre carichi cammini molto piano.
 - **Impegno:** un colpo iniziato non si annulla. La schivata diventa possibile solo nella seconda metà del recupero.
-- **Schivata:** scatto di 0,28 s, invulnerabile per 0,22 s, costa 25 di stamina su 100 (ricarica 45 al secondo dopo 0,4 s). Si passa attraverso i mostri. **Schivata perfetta** (colpo evitato nei primi 0,12 s): +30 stamina e un attimo di rallentatore.
+- **Schivata:** scatto di 0,28 s, invulnerabile per 0,22 s, costa 25 di stamina su 100 (ricarica 20 al secondo dopo 0,9 s; serve tutto il costo per schivare). Rallentata dopo il primo playtest: prima era quasi impossibile finirla. Si passa attraverso i mostri. **Schivata perfetta** (colpo evitato nei primi 0,12 s): +30 stamina e un attimo di rallentatore.
 - **Pozioni:** 3, curano 60 PV su 150 dopo 0,9 s in cui cammini piano. Se vieni colpito mentre bevi, la pozione è persa (come in Monster Hunter).
+- **Rocce:** non si colpisce attraverso un ostacolo. Se tra te e il bersaglio c'è una roccia, la lama **rimbalza** (scintille, suono metallico, piccolo contraccolpo) e il recupero parte subito.
 - Tutti i tempi e i valori stanno nei file `data/attacks/*.tres` e nell'Inspector delle scene: si tarano senza toccare il codice.
 
 ### 6.2 Mostri
@@ -119,6 +123,7 @@ Il "puzzle" del Gruvak (2400 PV):
 - **Rabbia** sotto metà salute: ruggisce, si colora di rosso, è più veloce, prepara gli attacchi il 25% più in fretta, concatena due cariche e la trincea si apre a ventaglio (3 linee).
 - **Parti:** *Muso* (punto debole, x1,3): rotto, la zannata diventa più corta e debole. *Corazza dorsale* (corazzata, x0,7): rotta, scopre la schiena, che diventa un punto debole (x1,25). Rompere una parte fa **vacillare** il Gruvak per 1,4 s e fa cadere subito un materiale.
 - Dopo ogni attacco c'è un **recupero** visibile: è la finestra per colpire. Mai lo stesso attacco tre volte di fila.
+- Se mentre ti insegue sbatte contro una roccia, la **aggira** invece di restarci incastrato.
 
 ## 7. Armi
 

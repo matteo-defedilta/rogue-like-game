@@ -151,6 +151,10 @@ def build():
     save("victory", lowpass(fanfare, 4000), 0.6)
     sad = mix(*[pad(sweep(f, f, 0.6, "tri") * env(0.6, 0.01, 2), i * 0.3) for i, f in enumerate([392, 330, 262])])
     save("defeat", sad, 0.6)
+    # Aggiungi i suoni nuovi in fondo: il rumore usa un seed fisso, quindi inserirli
+    # prima cambierebbe tutti i suoni successivi.
+    ring = mix(*[sweep(f, f * 0.98, 0.45, "tri") * env(0.45, 0.001, 3) * g for f, g in [(1250, 1.0), (1870, 0.6), (2930, 0.4)]])
+    save("clang", mix(ring, highpass(noise(0.05), 2500) * env(0.05, 0.001) * 0.8), 0.7)
 
 
 if __name__ == "__main__":

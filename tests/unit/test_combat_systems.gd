@@ -26,8 +26,10 @@ func test_stamina_blocks_when_almost_empty() -> void:
 		stamina.spend(25.0)
 	check_eq(stamina.current, 0.0, "quattro schivate svuotano la barra")
 	check(not stamina.spend(25.0), "a secco la schivata è bloccata")
-	stamina.restore(13.0)
-	check(stamina.spend(25.0), "basta metà del costo: la barra è generosa")
+	stamina.restore(20.0)
+	check(not stamina.spend(25.0), "serve tutto il costo della schivata")
+	stamina.restore(5.0)
+	check(stamina.spend(25.0), "con il costo pieno si schiva")
 	check_eq(stamina.current, 0.0, "non scende sotto zero")
 
 
@@ -107,3 +109,17 @@ func test_sector_points() -> void:
 	for i in pts.size() - 1:
 		check(absf(pts[i].length() - 100.0) < 0.01, "i punti dell'arco stanno sul raggio")
 		check(absf(pts[i].angle()) <= deg_to_rad(45.0) + 0.001, "i punti stanno dentro l'apertura")
+
+
+func test_greatsword_combo_routes() -> void:
+	var scene: PackedScene = load("res://scenes/weapons/greatsword.tscn")
+	var sword := scene.instantiate() as Greatsword
+	var light := Greatsword.ComboInput.LIGHT
+	var heavy := Greatsword.ComboInput.HEAVY
+	check_eq(sword.next_in_combo(sword.slash, light), sword.sweep, "L → L: spazzata")
+	check_eq(sword.next_in_combo(sword.sweep, light), sword.finisher, "L → L → L: colpo discendente")
+	check_eq(sword.next_in_combo(sword.sweep, heavy), sword.rising, "L → L → R: montante")
+	check(sword.next_in_combo(sword.finisher, light) == null, "il colpo discendente chiude la combo")
+	check(sword.finisher.motion_value > sword.sweep.motion_value, "il finale fa più danno della spazzata")
+	check(sword.rising.part_break_multiplier > sword.sweep.part_break_multiplier, "il montante rompe meglio le parti")
+	sword.free()

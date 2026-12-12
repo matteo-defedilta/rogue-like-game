@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_ovbco"]
+
+[resource]
+script = ExtResource("1_ovbco")
+id = &"greatsword_rising"
+display_name = "Montante"
+motion_value = 1.5
+part_break_multiplier = 1.6
+startup = 0.3
+active = 0.12
+recovery = 0.6
+reach = 155.0
+arc_degrees = 150.0
+lunge = 25.0
+hitstop = 0.1
+shake = 0.4

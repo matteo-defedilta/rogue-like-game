@@ -5,6 +5,13 @@ extends Area2D
 ## invece del corpo).
 
 signal hit_landed(hit: HitData, hurtbox: Hurtbox)
+## Il colpo è stato fermato da un ostacolo (roccia, muro) tra chi colpisce e il bersaglio.
+signal hit_blocked(at: Vector2)
+
+## Se attivo, un ostacolo del mondo tra la hitbox e il bersaglio blocca il colpo
+## (niente colpi attraverso le rocce).
+@export var blocked_by_world: bool = true
+@export_flags_2d_physics var world_mask: int = 1
 
 var active: bool = false
 var hit: HitData
@@ -45,13 +52,29 @@ func scan() -> void:
 			continue
 		if not best.has(target) or hurtbox.hit_priority > best[target].hit_priority:
 			best[target] = hurtbox
+	var blocked_reported := false
 	for target in best:
 		_already_hit[target] = true
 		var hurtbox := best[target]
+		if blocked_by_world:
+			var obstacle := _obstacle_between(global_position, hurtbox.get_center())
+			if not obstacle.is_empty():
+				if not blocked_reported:
+					blocked_reported = true
+					var at: Vector2 = obstacle["position"]
+					hit_blocked.emit(at)
+				continue
 		hit.source_position = global_position
 		hurtbox.receive_hit(hit)
 		if not hurtbox.invulnerable:
 			hit_landed.emit(hit, hurtbox)
+
+
+## Risultato del raggio se un ostacolo del mondo sta tra i due punti (vuoto se la via è libera).
+func _obstacle_between(from: Vector2, to: Vector2) -> Dictionary:
+	var query := PhysicsRayQueryParameters2D.create(from, to, world_mask)
+	query.collide_with_areas = false
+	return get_world_2d().direct_space_state.intersect_ray(query)
 
 
 ## Imposta la forma come settore circolare (ventaglio) rivolto verso +X locale.

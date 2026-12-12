@@ -17,7 +17,7 @@ Si apre l'**arena del prototipo (M1)**: tu con lo spadone contro il Gruvak.
 |---|---|---|
 | Muoviti | WASD o frecce | Stick sinistro |
 | Mira | Mouse | Direzione di movimento |
-| Fendente (premi ancora: spazzata) | Clic sinistro | X / Quadrato |
+| Fendente e combo (L-L-L, L-L-R, L-R) | Clic sinistro | X / Quadrato |
 | Colpo caricato (tieni premuto, rilascia) | Clic destro | Y / Triangolo |
 | Schivata | Spazio | A / Croce |
 | Pozione | R | Dorsale sinistro (LB) |

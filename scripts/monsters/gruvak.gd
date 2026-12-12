@@ -55,6 +55,9 @@ var _last_attacks: Array[Attack] = []
 var _swipe_reach_multiplier: float = 1.0
 var _swipe_damage_multiplier: float = 1.0
 var _plate_exposed: bool = false
+## Aggiramento di un ostacolo: direzione e secondi rimanenti.
+var _detour_dir: Vector2 = Vector2.ZERO
+var _detour_left: float = 0.0
 
 @onready var pivot: Node2D = $Pivot
 @onready var visual: GruvakVisual = $Pivot/Visual
@@ -96,9 +99,15 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.CHASE)
 		State.CHASE:
 			var to_target := target.global_position - global_position
-			_face(to_target, delta)
-			if to_target.length() > swipe_range * 0.7:
-				velocity = facing * speed
+			if _detour_left > 0.0:
+				# Sta aggirando una roccia: cammina lungo il bordo invece di spingerci contro.
+				_detour_left -= delta
+				_face(_detour_dir, delta * 2.0)
+				velocity = _detour_dir * speed
+			else:
+				_face(to_target, delta)
+				if to_target.length() > swipe_range * 0.7:
+					velocity = facing * speed
 			_think_left -= delta
 			if _think_left <= 0.0:
 				_choose_attack(to_target.length())
@@ -159,6 +168,8 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	if state == State.CHARGING and get_slide_collision_count() > 0:
 		_end_charge(true)
+	elif state == State.CHASE and _detour_left <= 0.0 and get_slide_collision_count() > 0:
+		_start_detour(get_slide_collision(0).get_normal())
 	visual.update_state(self)
 
 
@@ -246,6 +257,17 @@ func _spawn_trench() -> void:
 			eruption.erupted.connect(func() -> void: sound_requested.emit(&"eruption"))
 			eruption.hit_landed.connect(func(hit: HitData) -> void: attack_landed.emit(hit))
 			effect_spawned.emit(eruption)
+
+
+## Sceglie il verso lungo l'ostacolo che porta più vicino al giocatore.
+func _start_detour(normal: Vector2) -> void:
+	var tangent := normal.orthogonal()
+	var to_target := global_position.direction_to(target.global_position)
+	if tangent.dot(to_target) < 0.0:
+		tangent = -tangent
+	# Un po' di spinta verso l'esterno per staccarsi dalla roccia.
+	_detour_dir = (tangent + normal * 0.35).normalized()
+	_detour_left = 0.7
 
 
 func _recover(duration: float) -> void:

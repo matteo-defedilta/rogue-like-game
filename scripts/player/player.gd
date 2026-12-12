@@ -7,6 +7,8 @@ extends CharacterBody2D
 signal attack_landed(hit: HitData, hurtbox: Hurtbox)
 signal hurt(amount: int)
 signal perfect_dodged
+## L'arma è rimbalzata su un ostacolo.
+signal attack_deflected(at: Vector2)
 signal potions_changed(count: int)
 signal died
 signal sound_requested(sound: StringName)
@@ -19,6 +21,13 @@ const MONSTERS_MASK := 4
 @export_group("Movimento")
 @export var move_speed: float = 330.0
 @export var acceleration: float = 3200.0
+
+@export_group("Stamina")
+@export var stamina_max: float = 100.0
+## Punti recuperati al secondo.
+@export var stamina_regen: float = 20.0
+## Secondi di attesa dopo un consumo prima che la stamina ricominci a salire.
+@export var stamina_regen_delay: float = 0.9
 
 @export_group("Schivata")
 @export var dodge_speed: float = 900.0
@@ -43,7 +52,7 @@ const MONSTERS_MASK := 4
 @export_range(0.0, 1.0) var drink_move_multiplier: float = 0.35
 
 var state: State = State.NORMAL
-var stamina := Stamina.new()
+var stamina: Stamina
 var weapon: WeaponController
 var facing: Vector2 = Vector2.RIGHT
 
@@ -62,6 +71,7 @@ var _walk_velocity: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	stamina = Stamina.new(stamina_max, stamina_regen, stamina_regen_delay)
 	health.setup(max_health)
 	health.died.connect(_on_died)
 	hurtbox.hit_received.connect(_on_hit_received)
@@ -77,6 +87,7 @@ func equip(data: WeaponData, rng: RandomNumberGenerator) -> void:
 	weapon.setup(data, rng)
 	weapon.hit_landed.connect(func(hit: HitData, hb: Hurtbox) -> void: attack_landed.emit(hit, hb))
 	weapon.sound_requested.connect(func(sound: StringName) -> void: sound_requested.emit(sound))
+	weapon.deflected.connect(_on_weapon_deflected)
 
 
 func is_dead() -> bool:
@@ -224,6 +235,12 @@ func _on_hit_evaded(_hit: HitData, _hb: Hurtbox) -> void:
 		stamina.restore(perfect_dodge_stamina_refund)
 		perfect_dodged.emit()
 		sound_requested.emit(&"perfect_dodge")
+
+
+func _on_weapon_deflected(at: Vector2) -> void:
+	# Piccolo contraccolpo all'indietro, come in Monster Hunter quando la lama rimbalza.
+	_walk_velocity = (global_position - at).normalized() * 260.0
+	attack_deflected.emit(at)
 
 
 func _on_died() -> void:

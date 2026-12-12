@@ -7,6 +7,8 @@ extends Node2D
 signal hit_landed(hit: HitData, hurtbox: Hurtbox)
 signal attack_started(attack: AttackData)
 signal sound_requested(sound: StringName)
+## Il colpo è rimbalzato su un ostacolo (roccia, muro).
+signal deflected(at: Vector2)
 
 var data: WeaponData
 var rng: RandomNumberGenerator

@@ -15,7 +15,7 @@ var regen_delay: float
 var _delay_left: float = 0.0
 
 
-func _init(p_maximum: float = 100.0, p_regen_rate: float = 45.0, p_regen_delay: float = 0.4) -> void:
+func _init(p_maximum: float = 100.0, p_regen_rate: float = 20.0, p_regen_delay: float = 0.9) -> void:
 	maximum = p_maximum
 	current = p_maximum
 	regen_rate = p_regen_rate
@@ -23,9 +23,9 @@ func _init(p_maximum: float = 100.0, p_regen_rate: float = 45.0, p_regen_delay: 
 
 
 func can_spend(amount: float) -> bool:
-	# Basta avere un po' di stamina: la barra è "generosa" (GDD 6) e non blocca
-	# un'azione per pochi punti mancanti. Serve solo a impedire la schivata infinita.
-	return amount <= 0.0 or current >= minf(amount, maximum) * 0.5
+	# Serve avere tutta la stamina richiesta: dopo il feedback di Matteo la barra
+	# deve contare davvero (prima bastava metà del costo ed era quasi impossibile finirla).
+	return amount <= 0.0 or current >= minf(amount, maximum)
 
 
 ## Consuma stamina. Restituisce false (senza consumare) se non basta.
