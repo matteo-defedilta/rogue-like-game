@@ -174,7 +174,7 @@ Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id 
 - Ogni PR spiega **come provarla** in Godot (quale scena aprire, cosa premere, cosa aspettarsi).
 - Le decisioni di design vanno nel GDD nella stessa PR che le implementa.
 - Non cambiare i pilastri del GDD (sezione 2) senza l'approvazione di Matteo.
-- Prima il gameplay, poi l'arte: fino alla milestone M3 si usano placeholder (sprite pixel art LPC, vedi `assets/sprites/lpc/`). Ogni asset esterno va in `CREDITS.md` con autore e licenza.
+- Arte: pixel art disegnata da Claude con la skill Codixel (`.claude/skills/codixel`), mostri e personaggi a partire da un riferimento di Matteo (GDD sezione 14). Prima un'anteprima approvata, poi lo sprite sheet. Finché uno sprite non è pronto restano i placeholder LPC (`assets/sprites/lpc/`). Ogni asset o riferimento esterno va in `CREDITS.md` con autore e licenza.
 - Prima di dichiarare finito un lavoro: test verdi, avvio headless pulito, e per il gameplay uno screenshot o una descrizione di cosa si vede.
 
 ## Scena di avvio attuale

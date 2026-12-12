@@ -213,15 +213,14 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 
 ## 14. Stile visivo e audio
 
-- **2D disegnato** (non pixel art), prospettiva 3/4 dall'alto, palette colorata per bioma, contorni leggibili.
-- Animazioni: sprite sheet; per i mostri grandi valutiamo l'animazione **cutout** (scheletro 2D di Godot), che costa molto meno di disegnare ogni frame.
-- **Fino alla decisione sull'arte: solo placeholder.** Dal 12/2026 i placeholder sono sprite **pixel art LPC** (Liberated Pixel Cup) presi da OpenGameArt: famiglia coerente in vista 3/4 con personaggi, animali e tile. Non sono lo stile finale (che resta 2D disegnato): servono a rendere il prototipo leggibile e credibile. Licenza CC-BY-SA/GPL: vanno citati gli autori (`assets/sprites/lpc/CREDITS_LPC.md`) e vanno sostituiti prima del lancio.
-- **Chi produce l'arte: decisione aperta**, da prendere entro la milestone M3. Opzioni:
-  1. **Asset pack** con licenza commerciale: economici e subito pronti, ma difficile avere uno stile coerente e mostri originali.
-  2. **Commissione a un artista 2D**: il risultato migliore, al costo maggiore. Si può limitare ai mostri grandi.
-  3. **Strumenti assistiti** (IA come base, rifinita a mano): veloci per concept e placeholder evoluti. Su Steam va dichiarato.
-  4. **Matteo impara gli strumenti** (Krita, animazione cutout in Godot): realistico per UI, oggetti ed effetti, difficile per i mostri.
-  Probabile soluzione mista: concept assistiti per decidere lo stile, un artista per i mostri grandi, pack per ambienti e UI.
+- **Pixel art**, prospettiva 3/4 dall'alto, palette colorata per bioma, contorni leggibili. *(Decisione di Matteo, 12/2026: sostituisce il precedente "2D disegnato".)*
+- **Chi produce l'arte: Claude, con la skill Codixel** (`.claude/skills/codixel`, MIT). Gli sprite si disegnano scrivendo codice (script Node in `tools/art/`), quindi si possono rigenerare e ritoccare come il resto del progetto.
+  - **Mostri e personaggi partono da un'immagine di riferimento** fornita da Matteo (uno schizzo suo, un'immagine CC0/CC-BY o un concept con licenza adatta): Claude la converte in pixel, ci mette le ossa (rig) e la anima. Disegnati da zero vengono troppo semplici.
+  - **Ambienti, oggetti, icone ed effetti** si disegnano direttamente in codice, senza riferimenti.
+  - Ogni pezzo passa prima da un'**anteprima** (foglio di confronto e GIF) approvata da Matteo; solo dopo diventa sprite sheet del gioco.
+  - Ogni riferimento usato va in `CREDITS.md` con la sua fonte e licenza.
+- Animazioni: sprite sheet generati dagli script (ossa e curve di easing di Codixel).
+- **Placeholder attuali:** sprite **pixel art LPC** (Liberated Pixel Cup) presi da OpenGameArt, in vista 3/4. Licenza CC-BY-SA/GPL: vanno citati gli autori (`assets/sprites/lpc/CREDITS_LPC.md`) e vanno sostituiti man mano dagli sprite Codixel, tutti prima del lancio.
 - Audio: effetti d'impatto curati fin da subito, musica per bioma e per i mostri grandi.
 
 ## 15. Roadmap
