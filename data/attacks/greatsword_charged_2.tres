@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_m6alv"]
+
+[resource]
+script = ExtResource("1_m6alv")
+id = &"greatsword_charged_2"
+display_name = "Colpo caricato II"
+motion_value = 2.0
+part_break_multiplier = 1.5
+startup = 0.1
+recovery = 0.55
+reach = 160.0
+arc_degrees = 125.0
+lunge = 30.0
+hitstop = 0.11
+shake = 0.45

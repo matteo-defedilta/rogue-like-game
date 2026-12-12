@@ -4,6 +4,7 @@ extends Control
 ## il magazzino e permette di craftare armi. Verrà sostituita dal menu/hub veri.
 
 const HUNT_COIN_REWARD := 150
+const HUNT_SCENE := "res://scenes/rooms/hunt_arena.tscn"
 
 var _rng := RandomNumberGenerator.new()
 var _log: RichTextLabel
@@ -107,6 +108,10 @@ func _build_ui() -> void:
 	left.custom_minimum_size.x = 520
 	columns.add_child(left)
 	left.add_child(_title("Laboratorio dati"))
+	var hunt := Button.new()
+	hunt.text = "▶ Vai a caccia nell'arena (prototipo M1)"
+	hunt.pressed.connect(func() -> void: get_tree().change_scene_to_file(HUNT_SCENE))
+	left.add_child(hunt)
 	for monster: MonsterData in Database.monsters.values():
 		var button := Button.new()
 		button.text = "Simula caccia: %s%s" % [monster.display_name, " (boss)" if monster.is_boss else ""]

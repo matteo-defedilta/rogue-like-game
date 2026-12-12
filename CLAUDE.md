@@ -28,6 +28,13 @@ godot --headless --path . -s res://tests/run_tests.gd
 
 # Avvio rapido senza finestra per scovare errori di caricamento
 godot --headless --path . --quit-after 30
+
+# Prova di fumo del combattimento: un bot gioca una caccia intera e stampa un resoconto
+# argomenti: secondi massimi, seed della caccia
+godot --headless --path . --fixed-fps 60 -s res://tests/smoke/combat_bot.gd -- 240 1
+
+# Rigenera gli effetti sonori placeholder (serve numpy)
+python3 tools/generate_sfx.py
 ```
 
 Prima di aprire una PR: i test passano e l'avvio headless non stampa `ERROR` o `SCRIPT ERROR`.
@@ -39,21 +46,28 @@ data/                 Contenuti del gioco come Resource .tres (solo dati, niente
   items/              un file per oggetto/materiale (ItemData)
   monsters/           un file per mostro (MonsterData, con loot e parti)
   weapons/            un file per arma (WeaponData, con ricetta)
+  attacks/            un file per mossa (AttackData: tempi, area, potenza), del giocatore o dei mostri
 scripts/
-  core/               enum e costanti condivise (GameEnums)
+  core/               enum e costanti condivise (GameEnums, Palette)
   data/               classi Resource che descrivono i contenuti
   autoload/           singleton globali (Events, Database, Profile)
-  systems/            logica pura e testabile (Inventory, Crafting, poi Run, Combat...)
-  components/         nodi riutilizzabili da comporre nelle scene (Health, Hitbox, Hurtbox...)
+  systems/            logica pura e testabile (Inventory, Crafting, Stamina, DamageCalc, PartTracker...)
+  components/         nodi riutilizzabili da comporre nelle scene (Health, Hitbox, Hurtbox, camera, suoni...)
+  combat/             armi impugnate (WeaponController e sottoclassi) e HitData
+  player/ monsters/   script delle entità (Player, Monster, Gruvak) e dei loro disegni
+  rooms/ ui/ pickups/ script di arena, interfaccia e oggetti a terra
   debug/              strumenti di sviluppo
 scenes/
-  player/ monsters/ weapons/ rooms/ ui/ hub/ debug/
+  player/ monsters/ weapons/ rooms/ ui/ pickups/ hub/ debug/
 assets/
   sprites/ audio/ fonts/ shaders/
 tests/
   run_tests.gd        runner minimale
   unit/test_*.gd      test (estendono TestCase)
+  smoke/              bot che gioca una caccia (prova di fumo, non fa parte dei test unitari)
+tools/                script di supporto fuori da Godot (es. generatore di suoni)
 docs/                 GDD e altri documenti di design
+CREDITS.md            fonti e licenze di ogni asset
 ```
 
 ## Architettura
@@ -87,6 +101,13 @@ Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile 
 
 ### 5. Casualità
 - Ogni funzione casuale riceve un `RandomNumberGenerator` come parametro. Così una run è riproducibile da un seed (utile per debug, bug report e cacce settimanali).
+
+### 6. Combattimento: Hitbox e Hurtbox
+- **Hitbox** = "zona che fa male" (lama, carica, eruzione). Si attiva con un `HitData` e colpisce ogni bersaglio una volta per attivazione.
+- **Hurtbox** = "zona che può essere colpita". Un mostro ne ha una per il corpo e una per ogni parte rompibile (`part_id` uguale all'id in `MonsterData.parts`). Se un colpo ne tocca più di una, vince quella con `hit_priority` più alto.
+- Il danno grezzo lo calcola chi attacca (`DamageCalc.weapon_hit`), i moltiplicatori di parte ed elemento li applica chi riceve (`DamageCalc.damage_to_monster`).
+- I tempi delle mosse (startup, active, recovery) stanno nei `.tres` di `data/attacks/`: si tarano senza toccare il codice.
+- I nodi di gioco non suonano e non scuotono la camera da soli: emettono segnali (`sound_requested`, `attack_landed`...) e l'arena li collega a `SfxPlayer`, `GameCamera` e `GameFeel`.
 
 ### Layer di collisione (2D physics)
 | # | Nome | Uso |
@@ -124,7 +145,11 @@ Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile 
 
 **Nuovo mostro:** crea `data/monsters/<id>.tres` (MonsterData) con statistiche, moltiplicatori elementali, `body_loot` e `parts` con il loro `break_loot`. Crea prima i materiali che usa.
 
-**Nuova arma:** crea `data/weapons/<id>.tres` (WeaponData). Se è un potenziamento, imposta `upgrades_from` (stesso `weapon_type`) e una `recipe`.
+**Nuova arma:** crea `data/weapons/<id>.tres` (WeaponData). Se è un potenziamento, imposta `upgrades_from` (stesso `weapon_type`) e una `recipe`. Imposta `scene` sulla scena del moveset del suo tipo (es. `scenes/weapons/greatsword.tscn`).
+
+**Nuova mossa o ritocco di una mossa:** modifica o crea `data/attacks/<id>.tres` (AttackData). Per le mosse dei mostri `motion_value` moltiplica il `contact_damage` del mostro.
+
+**Scena di un mostro:** estende `Monster`; ogni parte in `MonsterData.parts` deve avere una `Hurtbox` con lo stesso `part_id` (lo controlla `test_game_data.gd`).
 
 Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id duplicati, riferimenti vuoti e valori incoerenti.
 
@@ -139,4 +164,6 @@ Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id 
 
 ## Scena di avvio attuale
 
-`scenes/debug/data_lab.tscn`, il "Laboratorio dati": simula cacce, mostra il loot e permette di forgiare. Serve a verificare i sistemi dati finché non esiste il gameplay. Sarà sostituita dal menu principale.
+`scenes/rooms/hunt_arena.tscn`, l'arena del prototipo M1: il cacciatore con lo spadone contro il Gruvak. Dalla schermata finale si va al "Laboratorio dati" (`scenes/debug/data_lab.tscn`), che simula cacce, mostra il magazzino e permette di forgiare; da lì si torna all'arena. Saranno sostituite dal menu principale e dall'accampamento (M2).
+
+Scorciatoie di debug nell'arena (solo build di sviluppo): **F6** cura e ricarica le pozioni, **F7** toglie 300 PV al mostro, **F1** mostra/nasconde i comandi.

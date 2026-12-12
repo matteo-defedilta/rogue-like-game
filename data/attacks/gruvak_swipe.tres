@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_2kdrs"]
+
+[resource]
+script = ExtResource("1_2kdrs")
+id = &"gruvak_swipe"
+display_name = "Zannata"
+motion_value = 1.1
+knockback = 650.0
+startup = 0.55
+active = 0.15
+recovery = 0.8
+reach = 280.0
+arc_degrees = 120.0
+shake = 0.35

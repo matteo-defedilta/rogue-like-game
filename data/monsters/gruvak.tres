@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/data/loot_table.gd" id="7_hrory"]
 [ext_resource type="Script" path="res://scripts/data/monster_part_data.gd" id="8_2llru"]
 [ext_resource type="Script" path="res://scripts/data/monster_data.gd" id="9_hcdv2"]
+[ext_resource type="PackedScene" path="res://scenes/monsters/gruvak.tscn" id="10_scene"]
 
 [sub_resource type="Resource" id="Resource_h8853"]
 script = ExtResource("1_33bgy")
@@ -59,7 +60,7 @@ entries = Array[ExtResource("1_33bgy")]([SubResource("Resource_kpcwj"), SubResou
 script = ExtResource("8_2llru")
 id = &"snout"
 display_name = "Muso"
-break_damage = 180
+break_damage = 420
 damage_multiplier = 1.3
 break_loot = SubResource("Resource_rdppw")
 
@@ -86,7 +87,7 @@ entries = Array[ExtResource("1_33bgy")]([SubResource("Resource_lge6s"), SubResou
 script = ExtResource("8_2llru")
 id = &"back_plate"
 display_name = "Corazza dorsale"
-break_damage = 300
+break_damage = 600
 damage_multiplier = 0.7
 break_loot = SubResource("Resource_iqysi")
 
@@ -96,7 +97,7 @@ id = &"gruvak"
 display_name = "Gruvak"
 description = "Enorme cinghiale corazzato che domina il sottobosco. Carica a testa bassa e scava trincee con le zanne."
 is_boss = true
-max_health = 1200
+max_health = 2400
 move_speed = 110.0
 contact_damage = 25
 element_multipliers = Dictionary[int, float]({
@@ -105,3 +106,4 @@ element_multipliers = Dictionary[int, float]({
 })
 body_loot = SubResource("Resource_i1cx8")
 parts = Array[ExtResource("8_2llru")]([SubResource("Resource_7y061"), SubResource("Resource_giyko")])
+scene = ExtResource("10_scene")
