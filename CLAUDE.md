@@ -36,9 +36,6 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke/combat_bot.gd -- 2
 # Rigenera gli effetti sonori placeholder (serve numpy)
 python3 tools/generate_sfx.py
 
-# Ridisegna lo sprite dello spadone impugnato (serve Pillow)
-python3 tools/draw_greatsword.py
-
 # Riscarica e ricompone gli sprite placeholder LPC (serve Pillow; rete verso github.com e opengameart.org)
 python3 tools/build_lpc_sprites.py
 ```

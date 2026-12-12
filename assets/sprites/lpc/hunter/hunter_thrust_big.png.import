@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b6roi74fw2rtt"
-path="res://.godot/imported/greatsword.png-d58489b8a41db7830f9a610a2500c77c.ctex"
+uid="uid://131ma850lgj3"
+path="res://.godot/imported/hunter_thrust_big.png-22b528870b95eb58ae5e1514c5830e30.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/weapons/greatsword.png"
-dest_files=["res://.godot/imported/greatsword.png-d58489b8a41db7830f9a610a2500c77c.ctex"]
+source_file="res://assets/sprites/lpc/hunter/hunter_thrust_big.png"
+dest_files=["res://.godot/imported/hunter_thrust_big.png-22b528870b95eb58ae5e1514c5830e30.ctex"]
 
 [params]
 

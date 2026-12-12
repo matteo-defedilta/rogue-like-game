@@ -44,7 +44,30 @@ HUNTER_LAYERS = [
 	("head/heads/human/male", None),
 	("hair/messy1/adult", None),
 ]
-HUNTER_ANIMS = ["idle", "walk", "run", "slash", "hurt"]
+HUNTER_ANIMS = ["walk", "slash", "thrust", "hurt"]
+
+# Spada lunga LPC ("lpc extended weapon animations"): l'arma è disegnata nei fotogrammi,
+# così è davvero in mano. Per le camminate ci sono uno strato dietro e uno davanti al corpo;
+# per gli attacchi i fotogrammi sono "oversize" (192 px) perché la lama esce dal riquadro da 64.
+SWORD = "weapon/sword/longsword"
+SWORD_SMALL = {
+	# animazione del corpo: (strato dietro, strato davanti)
+	"walk": (SWORD + "/universal_behind/walk", SWORD + "/walk"),
+	"hurt": (SWORD + "/universal_behind/hurt", SWORD + "/hurt"),
+}
+# Attacchi: nome del file in uscita -> (cartella della spada, animazione del corpo, fotogrammi del corpo al contrario)
+SWORD_ATTACKS = {
+	"slash_big": (SWORD + "/attack_slash", "slash", False),
+	"backslash_big": (SWORD + "/attack_slash_reverse", "slash", True),
+	"thrust_big": (SWORD + "/attack_thrust", "thrust", False),
+}
+BIG = 192
+# La spada lunga non è in CREDITS.csv: crediti presi da sheet_definitions/weapons/sword/weapon_sword_longsword.json.
+SWORD_CREDITS = {
+	"authors": "Johannes Sjölund (wulax), bluecarrot16",
+	"licenses": "OGA-BY 3.0, CC-BY-SA 3.0",
+	"urls": "https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-extended-weapon-animations",
+}
 
 # Gruvak: strati del Wild Boar raggruppati per parte rompibile.
 BOAR_ANIMS = {"stand": "Stand", "walk": "Walk", "attack": "Attack", "die": "Die"}
@@ -77,7 +100,7 @@ def fetch_lpc_generator() -> str:
 	repo = os.path.join(CACHE, "lpc-generator")
 	if not os.path.isdir(repo):
 		run(["git", "clone", "-q", "--filter=blob:none", "--no-checkout", LPC_REPO, repo])
-		run(["git", "sparse-checkout", "set", "--no-cone"] + ["/spritesheets/%s/" % p for p, _ in HUNTER_LAYERS] + ["/CREDITS.csv"], cwd=repo)
+		run(["git", "sparse-checkout", "set", "--no-cone"] + ["/spritesheets/%s/" % p for p, _ in HUNTER_LAYERS] + ["/spritesheets/%s/" % SWORD, "/CREDITS.csv"], cwd=repo)
 		run(["git", "checkout", "-q", LPC_COMMIT], cwd=repo)
 	return repo
 
@@ -96,21 +119,54 @@ def tint(image: Image.Image, color: tuple[float, float, float] | None) -> Image.
 	return image
 
 
+def sword_layer(sheets: str, folder: str, used: list[str]) -> Image.Image:
+	f = os.path.join(sheets, folder, "longsword.png")
+	used.append("%s/longsword.png" % folder)
+	return Image.open(f).convert("RGBA")
+
+
+def compose_body(sheets: str, anim: str, used: list[str]) -> Image.Image:
+	base = Image.open(os.path.join(sheets, HUNTER_LAYERS[0][0], anim + ".png"))
+	canvas = Image.new("RGBA", base.size)
+	for path, color in HUNTER_LAYERS:
+		f = os.path.join(sheets, path, anim + ".png")
+		if not os.path.exists(f):
+			continue
+		used.append("%s/%s.png" % (path, anim))
+		canvas.alpha_composite(tint(Image.open(f).convert("RGBA"), color))
+	return canvas
+
+
 def build_hunter(repo: str) -> list[str]:
 	sheets = os.path.join(repo, "spritesheets")
-	used = []
+	used: list[str] = []
 	os.makedirs(os.path.join(OUT, "hunter"), exist_ok=True)
-	for anim in HUNTER_ANIMS:
-		base = Image.open(os.path.join(sheets, HUNTER_LAYERS[0][0], anim + ".png"))
-		canvas = Image.new("RGBA", base.size)
-		for path, color in HUNTER_LAYERS:
-			f = os.path.join(sheets, path, anim + ".png")
-			if not os.path.exists(f):
-				continue
-			used.append("%s/%s.png" % (path, anim))
-			canvas.alpha_composite(tint(Image.open(f).convert("RGBA"), color))
+	bodies = {anim: compose_body(sheets, anim, used) for anim in HUNTER_ANIMS}
+	# Camminata e colpo subito, con la spada in mano (strato dietro + corpo + strato davanti).
+	for anim, (behind, front) in SWORD_SMALL.items():
+		canvas = sword_layer(sheets, behind, used)
+		canvas.alpha_composite(bodies[anim])
+		canvas.alpha_composite(sword_layer(sheets, front, used))
 		canvas.save(os.path.join(OUT, "hunter", "hunter_%s.png" % anim))
-	return used
+		if anim == "walk":
+			# Fermo: il primo fotogramma della camminata ("in piedi") per ogni direzione.
+			canvas.crop((0, 0, 64, canvas.height)).save(os.path.join(OUT, "hunter", "hunter_idle.png"))
+	# Attacchi oversize: il corpo (64 px) va al centro del riquadro da 192 px.
+	for name, (folder, body_anim, reverse) in SWORD_ATTACKS.items():
+		behind = sword_layer(sheets, folder + "/behind", used)
+		front = sword_layer(sheets, folder, used)
+		body = bodies[body_anim]
+		frames = front.width // BIG
+		canvas = Image.new("RGBA", front.size)
+		canvas.alpha_composite(behind)
+		for row in range(4):
+			for col in range(frames):
+				src = frames - 1 - col if reverse else col
+				cell = body.crop((src * 64, row * 64, src * 64 + 64, row * 64 + 64))
+				canvas.alpha_composite(cell, (col * BIG + 64, row * BIG + 64))
+		canvas.alpha_composite(front)
+		canvas.save(os.path.join(OUT, "hunter", "hunter_%s.png" % name))
+	return sorted(set(used))
 
 
 def build_boar() -> None:
@@ -150,12 +206,13 @@ def write_credits(repo: str, hunter_files: list[str]) -> None:
 			rows[row["filename"].strip()] = row
 	groups: dict[tuple[str, str, str], list[str]] = {}
 	for name in hunter_files:
-		row = rows.get(name)
+		row = rows.get(name) or (SWORD_CREDITS if name.startswith(SWORD + "/") else None)
 		if row is None:
 			print("crediti mancanti per", name, file=sys.stderr)
 			continue
 		key = (row["authors"].strip(), row["licenses"].strip(), row["urls"].strip())
-		groups.setdefault(key, []).append(name.rsplit("/", 1)[0])
+		part = SWORD if name.startswith(SWORD + "/") else name.rsplit("/", 1)[0]
+		groups.setdefault(key, []).append(part)
 	lines = [
 		"# Crediti degli sprite LPC (placeholder)",
 		"",

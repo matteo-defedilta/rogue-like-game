@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bdmrtqoncm2eo"
-path="res://.godot/imported/hunter_run.png-9879bd3878ed36b186953cef71ddaf14.ctex"
+uid="uid://cfc3iamxj7nrl"
+path="res://.godot/imported/hunter_slash_big.png-36a875a213b9bf035c712a9c3e8343c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/lpc/hunter/hunter_run.png"
-dest_files=["res://.godot/imported/hunter_run.png-9879bd3878ed36b186953cef71ddaf14.ctex"]
+source_file="res://assets/sprites/lpc/hunter/hunter_slash_big.png"
+dest_files=["res://.godot/imported/hunter_slash_big.png-36a875a213b9bf035c712a9c3e8343c1.ctex"]
 
 [params]
 

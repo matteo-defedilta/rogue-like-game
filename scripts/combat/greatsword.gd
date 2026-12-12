@@ -14,25 +14,10 @@ enum State { IDLE, SWING, CHARGING }
 enum Phase { STARTUP, ACTIVE, RECOVERY }
 enum ComboInput { NONE, LIGHT, HEAVY }
 
-## Posa di riposo della lama (gradi rispetto alla mira): sulla schiena, inclinata verso l'alto.
-const REST_ANGLE := 150.0
-const REST_PITCH := 0.9
-## Posa di carica: sopra la spalla, quasi verticale (come lo spadone di Monster Hunter).
-const CHARGE_ANGLE := -140.0
-const CHARGE_PITCH := 1.25
-## Colpo discendente: la lama sale oltre la verticale prima di calare.
-const SLAM_RAISE := 1.8
-## Quota a cui si impugna la lama (vista 3/4).
-const HAND_HEIGHT := 32.0
-
-## Sprite dello spadone (pixel art, orizzontale con la punta a destra) e punto dell'impugnatura.
-const BLADE_TEXTURE: Texture2D = preload("res://assets/sprites/weapons/greatsword.png")
-const GRIP_PIVOT := Vector2(11.5, 8.5)
-const SPRITE_SCALE := 2.0
-## Distanza impugnatura-punta in pixel di gioco.
-const BLADE_LENGTH := (67.0 - 11.5) * SPRITE_SCALE
-## Quanti fotogrammi ricorda la scia della lama.
-const TRAIL_FRAMES := 9
+## Quota delle mani del cacciatore (vista 3/4): da qui parte l'alone della carica.
+const HAND_HEIGHT := 30.0
+## Distanza dal cacciatore a cui la punta tocca terra nel colpo dall'alto.
+const IMPACT_DISTANCE := 120.0
 
 @export_group("Mosse")
 @export var slash: AttackData
@@ -86,15 +71,6 @@ var _current_level: int = 0
 var _strong_charge: bool = false
 ## Il tasto pesante è stato rilasciato prima della carica minima.
 var _release_pending: bool = false
-## Angolo della lama disegnata, relativo alla rotazione del nodo (radianti).
-var _blade_angle: float = deg_to_rad(REST_ANGLE)
-var _startup_from: float = 0.0
-## Inclinazione della lama: 0 = parallela al pavimento, PI/2 = verticale verso l'alto.
-var _blade_pitch: float = REST_PITCH
-var _startup_pitch_from: float = REST_PITCH
-## Scia: posizioni recenti di impugnatura e punta (coordinate globali), la più recente in fondo.
-var _trail_hand: PackedVector2Array = []
-var _trail_tip: PackedVector2Array = []
 ## Effetto d'impatto a terra del colpo discendente.
 var _impact_left: float = 0.0
 var _impact_at: Vector2 = Vector2.ZERO
@@ -273,15 +249,11 @@ func _physics_process(delta: float) -> void:
 		State.CHARGING:
 			_update_charge(delta)
 			rotation = lerp_angle(rotation, _aim.angle(), follow * 1.5)
-			_blade_angle = lerp_angle(_blade_angle, deg_to_rad(CHARGE_ANGLE), follow * 1.5)
-			_blade_pitch = lerpf(_blade_pitch, CHARGE_PITCH, follow * 1.5)
 		State.SWING:
 			_update_swing(delta)
 		State.IDLE:
-			# La lama torna in posa e segue la mira con un leggero ritardo: niente scatti.
+			# Il nodo segue la mira con un leggero ritardo: niente scatti.
 			rotation = lerp_angle(rotation, _aim.angle(), follow * 1.4)
-			_blade_angle = lerp_angle(_blade_angle, deg_to_rad(REST_ANGLE), follow)
-			_blade_pitch = lerpf(_blade_pitch, REST_PITCH, follow)
 			# Se il tasto pesante è ancora premuto alla fine di un colpo, riparte la carica.
 			if _heavy_held:
 				_start_charge(0.0)
@@ -297,13 +269,7 @@ func _start(attack: AttackData, swing_sign: float) -> void:
 	_buffered = ComboInput.NONE
 	_swing_sign = swing_sign
 	_attack_dir = _aim
-	# Il nodo ruota verso la nuova direzione: compensiamo l'angolo della lama
-	# così visivamente parte da dove si trovava.
-	var new_rotation := _attack_dir.angle()
-	_blade_angle = wrapf(_blade_angle + rotation - new_rotation, -PI, PI)
-	rotation = new_rotation
-	_startup_from = _blade_angle
-	_startup_pitch_from = _blade_pitch
+	rotation = _attack_dir.angle()
 	_hitbox.set_sector(attack.reach, attack.arc_degrees)
 	attack_started.emit(attack)
 
@@ -312,16 +278,13 @@ func _update_swing(delta: float) -> void:
 	phase_time += delta
 	match phase:
 		Phase.STARTUP:
-			_animate_startup(_ease_out(phase_time / maxf(current_attack.startup, 0.001)))
 			if phase_time >= current_attack.startup:
 				phase = Phase.ACTIVE
 				phase_time = 0.0
-				_clear_trail()
 				var hit := DamageCalc.weapon_hit(data, current_attack, rng)
 				_hitbox.activate(hit)
 				sound_requested.emit(&"swing_heavy" if current_attack.motion_value >= 1.5 else &"swing")
 		Phase.ACTIVE:
-			_animate_active(phase_time / maxf(current_attack.active, 0.001))
 			if phase_time >= current_attack.active:
 				_hitbox.deactivate()
 				phase = Phase.RECOVERY
@@ -331,7 +294,6 @@ func _update_swing(delta: float) -> void:
 				if _buffered != ComboInput.NONE and _chain_delay() <= 0.0:
 					_continue_combo(_buffered)
 		Phase.RECOVERY:
-			_animate_recovery(phase_time / maxf(current_attack.recovery, 0.001))
 			if _buffered != ComboInput.NONE and phase_time >= _chain_delay():
 				_continue_combo(_buffered)
 				if state != State.SWING or phase != Phase.RECOVERY:
@@ -339,70 +301,6 @@ func _update_swing(delta: float) -> void:
 			if phase_time >= current_attack.recovery:
 				state = State.IDLE
 				_current_level = 0
-
-
-## Caricamento: la lama va nella posizione di partenza del colpo.
-func _animate_startup(t: float) -> void:
-	var half := deg_to_rad(current_attack.arc_degrees) * 0.5
-	var target_angle := (-half - deg_to_rad(25.0)) * _swing_sign
-	var target_pitch := 0.35
-	match current_attack.swing_style:
-		AttackData.SwingStyle.SLAM:
-			# Sopra la testa, appena spostata di lato.
-			target_angle = deg_to_rad(12.0) * _swing_sign
-			target_pitch = SLAM_RAISE
-		AttackData.SwingStyle.RISING:
-			# Bassa e indietro, quasi a sfiorare il terreno.
-			target_pitch = -0.15
-		AttackData.SwingStyle.TACKLE:
-			# Lama di piatto davanti al petto, come uno scudo.
-			target_angle = deg_to_rad(75.0) * _swing_sign
-			target_pitch = 0.45
-	_blade_angle = lerp_angle(_startup_from, target_angle, t)
-	_blade_pitch = lerpf(_startup_pitch_from, target_pitch, t)
-
-
-## Colpo attivo: la lama attraversa l'area colpita.
-func _animate_active(t: float) -> void:
-	var half := deg_to_rad(current_attack.arc_degrees) * 0.5
-	match current_attack.swing_style:
-		AttackData.SwingStyle.SLAM:
-			# Cala sempre più veloce fino a terra.
-			var fall := clampf(t, 0.0, 1.0)
-			_blade_pitch = lerpf(SLAM_RAISE, 0.0, fall * fall)
-			_blade_angle = deg_to_rad(12.0) * _swing_sign * (1.0 - fall)
-		AttackData.SwingStyle.RISING:
-			var k := _ease_in_out(t)
-			_blade_angle = lerpf(-half, half, k) * _swing_sign
-			_blade_pitch = lerpf(-0.15, 1.15, k)
-		AttackData.SwingStyle.TACKLE:
-			_blade_angle = deg_to_rad(75.0) * _swing_sign
-			_blade_pitch = 0.45
-		_:
-			_blade_angle = lerpf(-half, half, _ease_in_out(t)) * _swing_sign
-			_blade_pitch = 0.12
-
-
-## Recupero: prima l'inerzia del colpo, poi la lama rientra dolcemente verso la posa.
-func _animate_recovery(t: float) -> void:
-	var half := deg_to_rad(current_attack.arc_degrees) * 0.5
-	var settle := _ease_in_out(clampf((t - 0.35) / 0.65, 0.0, 1.0)) * 0.6
-	match current_attack.swing_style:
-		AttackData.SwingStyle.SLAM:
-			# La lama resta piantata a terra un attimo, poi si rialza.
-			var lift := _ease_in_out(clampf((t - 0.45) / 0.55, 0.0, 1.0))
-			_blade_angle = lerp_angle(0.0, deg_to_rad(REST_ANGLE), lift * 0.6)
-			_blade_pitch = lerpf(-0.05, REST_PITCH, lift * 0.6)
-		AttackData.SwingStyle.TACKLE:
-			_blade_angle = lerp_angle(deg_to_rad(75.0) * _swing_sign, deg_to_rad(REST_ANGLE), settle)
-			_blade_pitch = lerpf(0.45, REST_PITCH, settle)
-		AttackData.SwingStyle.RISING:
-			_blade_angle = lerp_angle(half * _swing_sign, deg_to_rad(REST_ANGLE), settle)
-			_blade_pitch = lerpf(1.15 + 0.15 * sin(clampf(t * 3.0, 0.0, 1.0) * PI), REST_PITCH, settle)
-		_:
-			var follow_through := half * _swing_sign * (1.0 + 0.12 * sin(clampf(t * 3.0, 0.0, 1.0) * PI))
-			_blade_angle = lerp_angle(follow_through, deg_to_rad(REST_ANGLE), settle)
-			_blade_pitch = lerpf(0.12, REST_PITCH, settle)
 
 
 func _start_charge(initial_time: float, strong: bool = false) -> void:
@@ -451,64 +349,31 @@ func _on_hit_blocked(at: Vector2) -> void:
 		deflected.emit(at)
 
 
-static func _ease_out(t: float) -> float:
-	t = clampf(t, 0.0, 1.0)
-	return 1.0 - (1.0 - t) * (1.0 - t)
-
-
-static func _ease_in_out(t: float) -> float:
-	t = clampf(t, 0.0, 1.0)
-	return t * t * (3.0 - 2.0 * t)
-
-
 # --- Disegno ---------------------------------------------------------------
-# Lo spadone è uno sprite pixel art impugnato dal cacciatore e ruotato verso la lama.
-# La lama ha una direzione sul pavimento (_blade_angle) e un'inclinazione (_blade_pitch):
-# in vista 3/4 una lama alzata appare più corta e spostata verso l'alto dello schermo.
+# La spada è disegnata nei fotogrammi del cacciatore (sprite LPC, vedi PlayerVisual):
+# qui disegniamo solo gli effetti, cioè l'alone della carica e l'onda d'urto a terra.
 
-## Vista 3/4: true se la lama va disegnata dietro al corpo (punta "lontano", verso l'alto dello schermo).
-func is_behind_user() -> bool:
-	if _blade_pitch > 1.0 and state == State.SWING:
-		return false
-	return sin(rotation + _blade_angle) < -0.25
-
-
-## Posizione dell'impugnatura, rispetto all'origine del cacciatore e in coordinate dello schermo.
-func _hand_position() -> Vector2:
-	var raise := maxf(sin(_blade_pitch), 0.0) * 16.0
-	return Oblique.lift(Vector2.from_angle(rotation) * 8.0, HAND_HEIGHT + raise)
-
-
-## Vettore impugnatura → punta sullo schermo.
-func _blade_vector() -> Vector2:
-	var floor_dir := Vector2.from_angle(rotation + _blade_angle)
-	return floor_dir * cos(_blade_pitch) * BLADE_LENGTH + Vector2(0.0, -sin(_blade_pitch) * BLADE_LENGTH * Oblique.HEIGHT_SCALE)
+## Animazione del corpo da mostrare per la mossa in corso (vedi PlayerVisual).
+func body_animation() -> StringName:
+	if state != State.SWING or current_attack == null:
+		return &"slash"
+	match current_attack.swing_style:
+		AttackData.SwingStyle.RISING:
+			return &"backslash"
+		AttackData.SwingStyle.TACKLE:
+			return &"thrust"
+		AttackData.SwingStyle.ARC:
+			# Le combo alternano il verso: fendente e poi rovescio.
+			return &"slash" if _swing_sign > 0.0 else &"backslash"
+	return &"slash"
 
 
 func _update_effects(delta: float) -> void:
 	_impact_left = maxf(_impact_left - delta, 0.0)
-	var recording := state == State.SWING and current_attack.swing_style != AttackData.SwingStyle.TACKLE and (phase == Phase.ACTIVE or (phase == Phase.RECOVERY and phase_time < 0.06))
-	if recording:
-		var hand := global_position + _hand_position()
-		_trail_hand.append(hand)
-		_trail_tip.append(hand + _blade_vector())
-	elif not _trail_tip.is_empty():
-		# Fuori dal colpo la scia si accorcia un fotogramma alla volta.
-		_trail_hand.remove_at(0)
-		_trail_tip.remove_at(0)
-	while _trail_tip.size() > TRAIL_FRAMES:
-		_trail_hand.remove_at(0)
-		_trail_tip.remove_at(0)
-
-
-func _clear_trail() -> void:
-	_trail_hand.clear()
-	_trail_tip.clear()
 
 
 func _start_impact() -> void:
-	var tip_floor := Vector2.from_angle(rotation) * BLADE_LENGTH * 0.95
-	_impact_at = global_position + tip_floor
+	_impact_at = global_position + Vector2.from_angle(rotation) * IMPACT_DISTANCE
 	_impact_left = 0.4
 	_impact_strength = 1.0 + 0.35 * maxi(_current_level - 1, 0)
 	sound_requested.emit(&"dig")
@@ -516,13 +381,8 @@ func _start_impact() -> void:
 
 func _draw() -> void:
 	# Disegniamo in coordinate dello schermo: annulliamo la rotazione del nodo.
-	var to_screen := Transform2D(-rotation, Vector2.ZERO)
-	draw_set_transform_matrix(to_screen)
+	draw_set_transform_matrix(Transform2D(-rotation, Vector2.ZERO))
 	_draw_impact()
-	_draw_trail()
-
-	var tint := Color.WHITE
-	var hand := _hand_position()
 	if state == State.CHARGING:
 		var colors: Array[Color] = [Color(1, 0.95, 0.6), Color(1, 0.65, 0.2), Color(1, 0.3, 0.15)]
 		if _strong_charge:
@@ -530,42 +390,11 @@ func _draw() -> void:
 			colors = [Color(0.85, 0.95, 1.0), Color(0.6, 0.85, 1.0), Color(1.0, 1.0, 1.0)]
 		var glow := colors[clampi(_current_level - 1, 0, 2)]
 		var pulse := 0.5 + 0.5 * sin(charge_time * 18.0)
-		tint = Color.WHITE.lerp(glow, 0.35 + 0.45 * pulse)
-		# Alone intorno alle mani che cresce con il livello di carica.
-		draw_circle(hand, 10.0 + 8.0 * _current_level, Color(glow, 0.12 + 0.12 * pulse))
-		draw_arc(hand, 26.0 + 10.0 * _current_level, 0.0, TAU, 32, Color(glow, 0.35 + 0.3 * pulse), 3.0)
-	elif state == State.SWING and phase == Phase.ACTIVE:
-		tint = Color(1.25, 1.25, 1.3)
-
-	var blade := _blade_vector()
-	var length_scale := clampf(blade.length() / BLADE_LENGTH, 0.22, 1.0)
-	var sprite_transform := Transform2D(blade.angle(), Vector2(SPRITE_SCALE * length_scale, SPRITE_SCALE), 0.0, hand)
-	draw_set_transform_matrix(to_screen * sprite_transform)
-	draw_texture(BLADE_TEXTURE, -GRIP_PIVOT, tint)
+		# Alone intorno al cacciatore che cresce con il livello di carica.
+		var center := Oblique.lift(Vector2.ZERO, HAND_HEIGHT)
+		draw_circle(center, 10.0 + 8.0 * _current_level, Color(glow, 0.12 + 0.12 * pulse))
+		draw_arc(center, 26.0 + 10.0 * _current_level, 0.0, TAU, 32, Color(glow, 0.35 + 0.3 * pulse), 3.0)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-
-
-## Scia della lama: una "fascia" tra le ultime posizioni della lama, più trasparente nelle più vecchie.
-func _draw_trail() -> void:
-	var count := _trail_tip.size()
-	if count < 2:
-		return
-	var origin := global_position
-	var color := Color(1, 1, 1)
-	if current_attack != null and current_attack.swing_style == AttackData.SwingStyle.SLAM:
-		color = Color(1.0, 0.92, 0.7)
-	for i in range(1, count):
-		var age := float(i) / float(count - 1)
-		var a_tip := _trail_tip[i - 1] - origin
-		var b_tip := _trail_tip[i] - origin
-		var a_in := _trail_hand[i - 1] - origin + (a_tip - (_trail_hand[i - 1] - origin)) * 0.4
-		var b_in := _trail_hand[i] - origin + (b_tip - (_trail_hand[i] - origin)) * 0.4
-		# Due triangoli invece di un quadrilatero: un quad che si "attorciglia"
-		# (lama che passa sopra la testa) non si può triangolare e Godot dà errore.
-		var fill := Color(color, 0.08 + 0.42 * age)
-		draw_primitive(PackedVector2Array([a_in, a_tip, b_tip]), PackedColorArray([fill, fill, fill]), PackedVector2Array())
-		draw_primitive(PackedVector2Array([a_in, b_tip, b_in]), PackedColorArray([fill, fill, fill]), PackedVector2Array())
-		draw_line(a_tip, b_tip, Color(1, 1, 1, 0.3 + 0.6 * age), 3.0)
 
 
 ## Colpo discendente a terra: un'onda d'urto che si allarga e qualche sbuffo di polvere.
@@ -574,7 +403,7 @@ func _draw_impact() -> void:
 		return
 	var t := 1.0 - _impact_left / 0.4
 	var at := _impact_at - global_position
-	var radius := lerpf(20.0, 95.0, _ease_out(t)) * _impact_strength
+	var radius := lerpf(20.0, 95.0, 1.0 - (1.0 - t) * (1.0 - t)) * _impact_strength
 	var ring := Oblique.ellipse(at, radius, radius * 0.5)
 	ring.append(ring[0])
 	draw_polyline(ring, Color(1.0, 0.95, 0.8, 0.8 * (1.0 - t)), 4.0 * (1.0 - t) + 1.0)

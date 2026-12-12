@@ -72,6 +72,11 @@ func is_behind_user() -> bool:
 	return false
 
 
+## Animazione del corpo per la mossa in corso: &"slash", &"backslash" o &"thrust".
+func body_animation() -> StringName:
+	return &"slash"
+
+
 ## Posa del corpo in questo momento (FREE = cammina o sta fermo normalmente).
 func pose() -> Pose:
 	return Pose.FREE
