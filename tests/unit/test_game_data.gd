@@ -64,3 +64,48 @@ func test_weapons_valid() -> void:
 		if weapon.upgrades_from != null:
 			check(weapon.upgrades_from.weapon_type == weapon.weapon_type,
 				"%s: potenziamento di un tipo d'arma diverso" % weapon.id)
+
+
+func test_attacks_valid() -> void:
+	var attacks := DatabaseScript.load_dir("res://data/attacks")
+	check(attacks.size() > 0, "nessuna mossa caricata")
+	_check_unique(_ids(attacks), "mossa")
+	for res in attacks:
+		var attack := res as AttackData
+		check(attack != null, "file non AttackData in data/attacks: %s" % res.resource_path)
+		if attack == null:
+			continue
+		check(attack.active > 0.0, "%s: finestra attiva nulla" % attack.id)
+		check(attack.motion_value > 0.0, "%s: motion value nullo" % attack.id)
+		check(attack.reach > 0.0, "%s: portata nulla" % attack.id)
+
+
+## Ogni parte rompibile nei dati deve avere una Hurtbox nella scena del mostro, e viceversa.
+func test_monster_scenes_match_parts() -> void:
+	for res in DatabaseScript.load_dir(DatabaseScript.MONSTERS_DIR):
+		var monster := res as MonsterData
+		if monster == null or monster.scene == null:
+			continue
+		var node := monster.scene.instantiate()
+		check(node is Monster, "%s: la scena non è un Monster" % monster.id)
+		var scene_parts: Array[StringName] = []
+		for hurtbox: Node in node.find_children("*", "Hurtbox"):
+			var part_id := (hurtbox as Hurtbox).part_id
+			if not part_id.is_empty():
+				scene_parts.append(part_id)
+		for part in monster.parts:
+			check(scene_parts.has(part.id), "%s: la parte %s non ha una Hurtbox" % [monster.id, part.id])
+		for part_id in scene_parts:
+			check(monster.parts.any(func(p: MonsterPartData) -> bool: return p.id == part_id),
+				"%s: Hurtbox con parte sconosciuta %s" % [monster.id, part_id])
+		node.free()
+
+
+func test_weapon_scenes_are_controllers() -> void:
+	for res in DatabaseScript.load_dir(DatabaseScript.WEAPONS_DIR):
+		var weapon := res as WeaponData
+		if weapon == null or weapon.scene == null:
+			continue
+		var node := weapon.scene.instantiate()
+		check(node is WeaponController, "%s: la scena dell'arma non è un WeaponController" % weapon.id)
+		node.free()

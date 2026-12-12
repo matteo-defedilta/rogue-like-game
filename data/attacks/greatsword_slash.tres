@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_p7bt6"]
+
+[resource]
+script = ExtResource("1_p7bt6")
+id = &"greatsword_slash"
+display_name = "Fendente"
+startup = 0.3
+recovery = 0.42
+reach = 140.0
+arc_degrees = 110.0
+lunge = 30.0
+hitstop = 0.07
+shake = 0.25

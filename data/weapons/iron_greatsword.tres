@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="1_8ektk"]
+[ext_resource type="PackedScene" path="res://scenes/weapons/greatsword.tscn" id="20_scene"]
 
 [resource]
 script = ExtResource("1_8ektk")
@@ -8,3 +9,4 @@ id = &"iron_greatsword"
 display_name = "Spadone di ferro"
 description = "Lento ma devastante. Tieni premuto per caricare il colpo."
 attack = 48
+scene = ExtResource("20_scene")

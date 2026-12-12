@@ -13,7 +13,7 @@ config_version=5
 config/name="Rogue-like Hunt"
 config/description="Roguelike action 2D a base di cacce ai mostri, materiali e crafting."
 config/version="0.0.1"
-run/main_scene="res://scenes/debug/data_lab.tscn"
+run/main_scene="res://scenes/rooms/hunt_arena.tscn"
 config/features=PackedStringArray("4.8")
 config/icon="res://icon.svg"
 

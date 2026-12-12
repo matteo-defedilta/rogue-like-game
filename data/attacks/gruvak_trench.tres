@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_15813"]
+
+[resource]
+script = ExtResource("1_15813")
+id = &"gruvak_trench"
+display_name = "Trincea"
+motion_value = 0.9
+knockback = 500.0
+startup = 0.65
+active = 0.15
+recovery = 0.9
+reach = 58.0
+arc_degrees = 360.0
+hitstop = 0.04
+shake = 0.25

@@ -1,0 +1,24 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/greatsword.gd" id="1_gs"]
+[ext_resource type="Resource" path="res://data/attacks/greatsword_slash.tres" id="2_slash"]
+[ext_resource type="Resource" path="res://data/attacks/greatsword_sweep.tres" id="3_sweep"]
+[ext_resource type="Resource" path="res://data/attacks/greatsword_charged_1.tres" id="4_c1"]
+[ext_resource type="Resource" path="res://data/attacks/greatsword_charged_2.tres" id="5_c2"]
+[ext_resource type="Resource" path="res://data/attacks/greatsword_charged_3.tres" id="6_c3"]
+[ext_resource type="Script" path="res://scripts/components/hitbox.gd" id="7_hitbox"]
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="8_attack"]
+
+[node name="Greatsword" type="Node2D"]
+script = ExtResource("1_gs")
+slash = ExtResource("2_slash")
+sweep = ExtResource("3_sweep")
+charged = Array[ExtResource("8_attack")]([ExtResource("4_c1"), ExtResource("5_c2"), ExtResource("6_c3")])
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 4
+script = ExtResource("7_hitbox")
+
+[node name="Shape" type="CollisionPolygon2D" parent="Hitbox"]
+polygon = PackedVector2Array(0, 0, 100, -50, 100, 50)
