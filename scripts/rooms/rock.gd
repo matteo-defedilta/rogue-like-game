@@ -27,16 +27,18 @@ func _apply_radius() -> void:
 
 
 func _draw() -> void:
+	# Vista 3/4: la roccia è un volume estruso dal suo ingombro sul pavimento.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = shape_seed
 	var pts := PackedVector2Array()
 	for i in 11:
 		var a := TAU * i / 11.0
-		pts.append(Vector2.from_angle(a) * radius * rng.randf_range(0.9, 1.12))
-	draw_set_transform(Vector2(0, 16), 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, radius * 1.05, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO)
-	draw_colored_polygon(pts, Color(0.45, 0.45, 0.48))
-	pts.append(pts[0])
-	draw_polyline(pts, Color(0.15, 0.15, 0.17), 4.0)
-	draw_circle(Vector2(-radius * 0.25, -radius * 0.3), radius * 0.3, Color(0.58, 0.58, 0.6))
+		pts.append(Vector2.from_angle(a) * radius * rng.randf_range(0.82, 1.15))
+	var height := radius * 0.8
+	Oblique.draw_shadow(self, Vector2(8, 6), radius * 1.15, radius * 0.8, 0.3)
+	Oblique.draw_prism(self, pts, 0.0, height, Color(0.5, 0.5, 0.53), Color(0.15, 0.15, 0.17), 3.0)
+	# Un sasso più piccolo sopra, per non sembrare un cilindro perfetto.
+	var cap := PackedVector2Array()
+	for p in pts:
+		cap.append(p * 0.55 + Vector2(-radius * 0.15, -radius * 0.1))
+	Oblique.draw_prism(self, cap, height, height + radius * 0.3, Color(0.6, 0.6, 0.63), Color(0.15, 0.15, 0.17), 2.0)

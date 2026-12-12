@@ -52,8 +52,9 @@ func _on_body_entered(body: Node2D) -> void:
 
 func _draw() -> void:
 	var color := Palette.rarity_color(entry.item.rarity) if entry != null else Color.WHITE
-	var bob := sin(_time * 5.0) * 4.0
-	draw_circle(Vector2(0, 10), 12.0, Color(0, 0, 0, 0.25))
+	# Vista 3/4: la gemma fluttua sopra la sua ombra a terra.
+	var bob := sin(_time * 5.0) * 4.0 - 26.0
+	Oblique.draw_shadow(self, Vector2.ZERO, 13.0, 6.0, 0.3)
 	draw_circle(Vector2(0, bob), 22.0 + 3.0 * sin(_time * 8.0), Color(color, 0.18))
 	var gem := PackedVector2Array([Vector2(0, -16 + bob), Vector2(12, bob), Vector2(0, 16 + bob), Vector2(-12, bob)])
 	draw_colored_polygon(gem, color)

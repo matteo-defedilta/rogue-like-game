@@ -60,7 +60,7 @@ var _detour_dir: Vector2 = Vector2.ZERO
 var _detour_left: float = 0.0
 
 @onready var pivot: Node2D = $Pivot
-@onready var visual: GruvakVisual = $Pivot/Visual
+@onready var visual: GruvakVisual = $Visual
 @onready var telegraph: GruvakTelegraph = $Telegraph
 @onready var contact_hitbox: Hitbox = $Pivot/ContactHitbox
 @onready var swipe_hitbox: Hitbox = $Pivot/SwipeHitbox

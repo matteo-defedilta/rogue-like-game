@@ -55,10 +55,18 @@ func _draw() -> void:
 	else:
 		var t := clampf((_time - warn) / 0.5, 0.0, 1.0)
 		var alpha := 1.0 - t
-		# Spuntoni di terra
+		# Vista 3/4: spuntoni di terra che salgono verso l'alto, dal fondo al davanti.
+		draw_circle(Vector2.ZERO, r * 0.75, Color(0.3, 0.2, 0.12, alpha))
+		var rise := 1.0 - pow(1.0 - minf(t * 4.0, 1.0), 2.0)
+		var spikes: Array[Vector2] = []
 		for i in 7:
-			var a := TAU * i / 7.0 + 0.3
-			var tip := Vector2.from_angle(a) * r * (0.6 + 0.5 * (1.0 - t))
-			var side := Vector2.from_angle(a).orthogonal() * 12.0
-			draw_colored_polygon(PackedVector2Array([side, tip, -side]), Color(0.45, 0.32, 0.2, alpha))
-		draw_circle(Vector2.ZERO, r * 0.55, Color(0.3, 0.2, 0.12, alpha))
+			spikes.append(Vector2.from_angle(TAU * i / 7.0 + 0.3) * r * 0.45)
+		spikes.append(Vector2.ZERO)
+		spikes.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
+		for base in spikes:
+			var height := (75.0 if base == Vector2.ZERO else 50.0) * rise * (1.0 - t * 0.5)
+			var tip := Oblique.lift(base, height)
+			var width := Vector2(13.0, 0.0)
+			var spike := PackedVector2Array([base - width, tip, base + width])
+			draw_colored_polygon(spike, Color(0.5, 0.36, 0.22, alpha))
+			draw_polyline(spike, Color(0.15, 0.1, 0.06, alpha), 2.0)

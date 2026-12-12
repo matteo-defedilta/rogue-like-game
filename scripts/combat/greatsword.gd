@@ -15,6 +15,8 @@ enum ComboInput { NONE, LIGHT, HEAVY }
 ## Posa di riposo della lama (gradi rispetto alla mira): sulla schiena.
 const REST_ANGLE := 150.0
 const CHARGE_ANGLE := -140.0
+## Quota a cui si impugna la lama (vista 3/4).
+const HAND_HEIGHT := 32.0
 
 @export_group("Mosse")
 @export var slash: AttackData
@@ -289,7 +291,15 @@ static func _ease_in_out(t: float) -> float:
 
 # --- Disegno placeholder (forme geometriche, GDD 14) ---------------------------
 
+## Vista 3/4: la lama sta all'altezza delle mani; se punta "lontano" (verso l'alto dello
+## schermo) va disegnata dietro al corpo.
+func is_behind_user() -> bool:
+	return sin(rotation + _blade_angle) < -0.25
+
+
 func _draw() -> void:
+	# Solleva il disegno all'altezza delle mani, in coordinate dello schermo (non ruotate).
+	draw_set_transform(Oblique.lift(Vector2.ZERO, HAND_HEIGHT).rotated(-rotation))
 	var blade_color := Color(0.82, 0.85, 0.9)
 	var length := 120.0
 	match state:

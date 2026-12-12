@@ -17,6 +17,8 @@ enum State { NORMAL, DODGE, DRINK, HITSTUN, DEAD }
 
 const WORLD_MASK := 1
 const MONSTERS_MASK := 4
+## Quota da cui parte la mira col mouse (vista 3/4).
+const AIM_HEIGHT := 36.0
 
 @export_group("Movimento")
 @export var move_speed: float = 330.0
@@ -148,6 +150,16 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 	visual.update_state(self)
+	_sort_weapon()
+
+
+## Vista 3/4: l'arma passa dietro o davanti al corpo a seconda di dove punta.
+func _sort_weapon() -> void:
+	if weapon == null:
+		return
+	var wanted := 0 if weapon.is_behind_user() else get_child_count() - 1
+	if weapon_mount.get_index() != wanted:
+		move_child(weapon_mount, wanted)
 
 
 func _handle_combat_input(move_input: Vector2) -> void:
@@ -200,7 +212,8 @@ func _move(target_velocity: Vector2, delta: float) -> void:
 
 func _aim_direction(move_input: Vector2) -> Vector2:
 	if _using_mouse:
-		var to_mouse := get_global_mouse_position() - global_position
+		# Vista 3/4: si mira dal busto, non dai piedi, così il mouse sul mostro "sembra" giusto.
+		var to_mouse := get_global_mouse_position() - Oblique.lift(global_position, AIM_HEIGHT)
 		if to_mouse.length_squared() > 16.0:
 			return to_mouse.normalized()
 	if move_input.length_squared() > 0.04:

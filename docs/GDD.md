@@ -87,7 +87,7 @@ Ogni mutazione aumenta la difficoltà e aggiunge al bottino **materiali "corrott
 
 ## 6. Combattimento
 
-- **Visuale:** dall'alto con prospettiva 3/4 (come Isaac, non isometrica). È la scelta più semplice per disegnare sprite e gestire collisioni.
+- **Visuale:** dall'alto con prospettiva 3/4 obliqua (come Isaac o Enter the Gungeon, non isometrica come Hades). È la scelta più semplice per disegnare sprite e gestire collisioni: il gioco vive sul pavimento (posizioni, collisioni e colpi), e solo il disegno aggiunge l'altezza. Scelta confermata da Matteo dopo il primo playtest (dicembre 2026), provata con i placeholder in volume.
 - **Movimento:** 8 direzioni (o analogico), mira con mouse o stick destro.
 - **Ritmo, una via di mezzo tra Monster Hunter e Hades:** le armi pesanti ti **impegnano** (non puoi annullare un attacco a metà, quindi ogni colpo è una decisione), le armi leggere sono **reattive** e annullabili con la schivata. La scelta dell'arma cambia davvero il modo di giocare.
 - **Stamina:** una barra **generosa** che si consuma con schivate, scatti e alcune mosse speciali, e si ricarica in fretta. Serve a impedire la schivata infinita, non a punire.
@@ -249,6 +249,7 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | 12/2026 | Moneta: lire. Nessuna rete di sicurezza sui drop rari, ma probabilità leggermente più alte di MH. |
 | 12/2026 | Endgame: mostri Corrotti, Corruzione 1-20, bestiario, collezione, gemma perfetta, trofei; caccia settimanale dopo il lancio. |
 | 12/2026 | Prototipo M1: grafica geometrica disegnata da codice ed effetti sonori sintetizzati (CC0) finché non si decide l'arte. Valori di partenza dello spadone e del Gruvak nelle sezioni 6.1 e 6.3, da tarare giocando. |
+| 12/2026 | Vista 3/4 obliqua (stile Isaac/Gungeon) al posto della vista dall'alto pura; scartato l'isometrico stile Hades perché costa molto di più in codice e arte. |
 | 12/2026 | Il bottino delle parti rotte cade a terra subito (feedback immediato), ma si tiene solo se la caccia riesce. A fine caccia ciò che è rimasto a terra viene raccolto in automatico. |
 
 ## 17. Domande aperte

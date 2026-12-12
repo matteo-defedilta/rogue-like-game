@@ -53,10 +53,10 @@ shape = SubResource("CircleShape2D_rear")
 z_index = -1
 script = ExtResource("5_telegraph")
 
-[node name="Pivot" type="Node2D" parent="."]
-
-[node name="Visual" type="Node2D" parent="Pivot"]
+[node name="Visual" type="Node2D" parent="."]
 script = ExtResource("6_visual")
+
+[node name="Pivot" type="Node2D" parent="."]
 
 [node name="BodyHurtbox" type="Area2D" parent="Pivot"]
 collision_layer = 4
