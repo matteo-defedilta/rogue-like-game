@@ -10,6 +10,9 @@ signal sound_requested(sound: StringName)
 ## Il colpo è rimbalzato su un ostacolo (roccia, muro).
 signal deflected(at: Vector2)
 
+## Posa del corpo di chi impugna l'arma, per scegliere il fotogramma dello sprite.
+enum Pose { FREE, WINDUP, STRIKE, RECOVER }
+
 var data: WeaponData
 var rng: RandomNumberGenerator
 
@@ -64,6 +67,11 @@ func cancel() -> void:
 ## Vista 3/4: true se in questo momento l'arma va disegnata dietro a chi la impugna.
 func is_behind_user() -> bool:
 	return false
+
+
+## Posa del corpo in questo momento (FREE = cammina o sta fermo normalmente).
+func pose() -> Pose:
+	return Pose.FREE
 
 
 ## Livello di carica corrente (0 = nessuna carica). Usato dall'HUD.

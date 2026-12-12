@@ -35,6 +35,9 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke/combat_bot.gd -- 2
 
 # Rigenera gli effetti sonori placeholder (serve numpy)
 python3 tools/generate_sfx.py
+
+# Riscarica e ricompone gli sprite placeholder LPC (serve Pillow; rete verso github.com e opengameart.org)
+python3 tools/build_lpc_sprites.py
 ```
 
 Prima di aprire una PR: i test passano e l'avvio headless non stampa `ERROR` o `SCRIPT ERROR`.
@@ -111,6 +114,7 @@ Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile 
 
 ### 7. Vista 3/4 obliqua
 - Il gioco vive sul **pavimento**: `position`, collisioni, Hitbox e Hurtbox sono tutte sul piano 2D. Non spostare mai una forma di collisione per farla "combaciare" col disegno.
+- Gli sprite hanno il loro "punto d'appoggio" (i piedi) sull'origine del nodo: vedi `LpcSheet.make_sprite`. Usa il filtro `nearest` per la pixel art.
 - Solo il disegno aggiunge l'altezza: `Oblique.lift(punto, quota)` sposta un punto verso l'alto dello schermo, `Oblique.draw_prism` disegna un volume estruso dal suo ingombro a terra, `Oblique.draw_shadow` l'ombra.
 - L'ordine di disegno tra entità lo fa lo **y-sort** del nodo `Entities` (chi sta più in basso sullo schermo è davanti). Dentro un'entità, i pezzi si disegnano dal più lontano al più vicino.
 - La mira col mouse parte dal busto (`Player.AIM_HEIGHT`), non dai piedi.
@@ -165,7 +169,7 @@ Dopo ogni contenuto: esegui i test. `tests/unit/test_game_data.gd` controlla id 
 - Ogni PR spiega **come provarla** in Godot (quale scena aprire, cosa premere, cosa aspettarsi).
 - Le decisioni di design vanno nel GDD nella stessa PR che le implementa.
 - Non cambiare i pilastri del GDD (sezione 2) senza l'approvazione di Matteo.
-- Prima il gameplay, poi l'arte: fino alla milestone M3 si usano placeholder geometrici.
+- Prima il gameplay, poi l'arte: fino alla milestone M3 si usano placeholder (sprite pixel art LPC, vedi `assets/sprites/lpc/`). Ogni asset esterno va in `CREDITS.md` con autore e licenza.
 - Prima di dichiarare finito un lavoro: test verdi, avvio headless pulito, e per il gameplay uno screenshot o una descrizione di cosa si vede.
 
 ## Scena di avvio attuale

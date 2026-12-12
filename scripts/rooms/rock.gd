@@ -26,19 +26,20 @@ func _apply_radius() -> void:
 		shape_node.shape = circle
 
 
+## Massi dell'atlante LPC (regioni in pixel di terrain_atlas.png), scelti con `shape_seed`.
+const ATLAS: Texture2D = preload("res://assets/sprites/lpc/terrain/terrain_atlas.png")
+const BOULDERS: Array[Rect2] = [Rect2(864, 736, 64, 64), Rect2(576, 384, 64, 64), Rect2(864, 832, 64, 64)]
+## Punto del masso (pixel della regione) che sta sull'origine: il centro della base.
+const BASE := Vector2(32, 46)
+
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
+
 func _draw() -> void:
-	# Vista 3/4: la roccia è un volume estruso dal suo ingombro sul pavimento.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = shape_seed
-	var pts := PackedVector2Array()
-	for i in 11:
-		var a := TAU * i / 11.0
-		pts.append(Vector2.from_angle(a) * radius * rng.randf_range(0.82, 1.15))
-	var height := radius * 0.8
-	Oblique.draw_shadow(self, Vector2(8, 6), radius * 1.15, radius * 0.8, 0.3)
-	Oblique.draw_prism(self, pts, 0.0, height, Color(0.5, 0.5, 0.53), Color(0.15, 0.15, 0.17), 3.0)
-	# Un sasso più piccolo sopra, per non sembrare un cilindro perfetto.
-	var cap := PackedVector2Array()
-	for p in pts:
-		cap.append(p * 0.55 + Vector2(-radius * 0.15, -radius * 0.1))
-	Oblique.draw_prism(self, cap, height, height + radius * 0.3, Color(0.6, 0.6, 0.63), Color(0.15, 0.15, 0.17), 2.0)
+	# Vista 3/4: lo sprite del masso "esce" dal suo ingombro circolare sul pavimento.
+	var region := BOULDERS[absi(shape_seed) % BOULDERS.size()]
+	var s := radius * 2.4 / region.size.x
+	Oblique.draw_shadow(self, Vector2(6, 4), radius * 1.1, radius * 0.6, 0.3)
+	draw_texture_rect_region(ATLAS, Rect2(-BASE * s, region.size * s), region)

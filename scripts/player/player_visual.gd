@@ -1,60 +1,88 @@
 class_name PlayerVisual
 extends Node2D
-## Disegno placeholder del cacciatore in vista 3/4: un cilindro con la testa sopra.
+## Disegno del cacciatore in vista 3/4 con uno sprite LPC placeholder (vedi assets/sprites/lpc).
+## L'ombra è disegnata da codice; lo sprite è un figlio, quindi viene disegnato sopra.
+## La lama dello spadone resta disegnata da `Greatsword`: mostra la portata reale del colpo.
 
-const BODY_COLOR := Color(0.25, 0.55, 0.95)
-const OUTLINE := Color(0.08, 0.1, 0.18)
+const FRAME := 64
+const SCALE := 2.0
+## Punto del fotogramma (in pixel dello sheet) che tocca terra: i piedi.
+const FOOT := Vector2(32, 61)
+
+const TEX_IDLE: Texture2D = preload("res://assets/sprites/lpc/hunter/hunter_idle.png")
+const TEX_WALK: Texture2D = preload("res://assets/sprites/lpc/hunter/hunter_walk.png")
+const TEX_RUN: Texture2D = preload("res://assets/sprites/lpc/hunter/hunter_run.png")
+const TEX_SLASH: Texture2D = preload("res://assets/sprites/lpc/hunter/hunter_slash.png")
+const TEX_HURT: Texture2D = preload("res://assets/sprites/lpc/hunter/hunter_hurt.png")
+
+## Fotogrammi al secondo della camminata (9 fotogrammi, il primo è "in piedi").
+const WALK_FPS := 12.0
+const RUN_FPS := 16.0
+const DEATH_FPS := 10.0
 
 var _facing := Vector2.RIGHT
-var _flash: bool = false
-var _alpha: float = 1.0
-var _squash: float = 0.0
 var _dead: bool = false
 var _drinking: bool = false
 var _time: float = 0.0
+var _walk_time: float = 0.0
+var _death_time: float = 0.0
+var _alpha: float = 1.0
+var _sprite: Sprite2D
+
+
+func _ready() -> void:
+	_sprite = LpcSheet.make_sprite(SCALE, FOOT)
+	add_child(_sprite)
+	LpcSheet.show(_sprite, TEX_IDLE, FRAME, LpcSheet.ROW_DOWN, 0)
 
 
 func update_state(player: Player) -> void:
-	_time += get_physics_process_delta_time()
+	var delta := get_physics_process_delta_time()
+	_time += delta
 	_facing = player.facing
 	_dead = player.state == Player.State.DEAD
 	_drinking = player.state == Player.State.DRINK
-	_squash = 1.0 if player.state == Player.State.DODGE else 0.0
-	_flash = player.state == Player.State.HITSTUN
-	# Lampeggia durante l'invulnerabilità dopo un colpo.
+	var row := LpcSheet.row_for(_facing)
+	var moving := player.velocity.length() > 40.0
+
+	if _dead:
+		# Cade a terra: l'animazione "hurt" finisce col personaggio sdraiato.
+		_death_time += delta
+		LpcSheet.show(_sprite, TEX_HURT, FRAME, 0, int(_death_time * DEATH_FPS))
+	elif player.state == Player.State.DODGE:
+		_walk_time += delta
+		LpcSheet.show(_sprite, TEX_RUN, FRAME, row, int(_walk_time * RUN_FPS * 1.5) % 8)
+	elif player.weapon != null and player.weapon.pose() != WeaponController.Pose.FREE:
+		# Lo sheet "slash" ha 6 fotogrammi: braccia alzate, colpo, ritorno.
+		var frame := 1
+		match player.weapon.pose():
+			WeaponController.Pose.STRIKE:
+				frame = 3
+			WeaponController.Pose.RECOVER:
+				frame = 5
+		LpcSheet.show(_sprite, TEX_SLASH, FRAME, row, frame)
+	elif moving:
+		_walk_time += delta
+		LpcSheet.show(_sprite, TEX_WALK, FRAME, row, 1 + int(_walk_time * WALK_FPS) % 8)
+	else:
+		_walk_time = 0.0
+		LpcSheet.show(_sprite, TEX_IDLE, FRAME, row, int(_time * 1.5) % 2)
+
+	# Colori: rosso quando colpito, lampeggia durante l'invulnerabilità, grigio da morto.
 	var blinking := player.hurtbox.invulnerable and player.state != Player.State.DODGE and not _dead
 	_alpha = 0.45 if blinking and fmod(_time, 0.12) < 0.06 else 1.0
+	var tint := Color.WHITE
+	if player.state == Player.State.HITSTUN:
+		tint = Color(1.0, 0.45, 0.45)
+	elif _dead:
+		tint = Color(0.7, 0.7, 0.75)
+	tint.a = _alpha
+	_sprite.modulate = tint
 	queue_redraw()
 
 
 func _draw() -> void:
-	# Vista 3/4: il cacciatore è un "cilindro" in piedi con la testa sopra.
-	var color := BODY_COLOR
-	if _dead:
-		color = Color(0.35, 0.38, 0.45)
-	elif _flash:
-		color = Color(1, 0.45, 0.45)
-	color.a = _alpha
-	var crouch := 1.0 - _squash * 0.4
-	Oblique.draw_shadow(self, Vector2.ZERO, 27.0, 14.0, 0.35 * _alpha)
-	if _dead:
-		# A terra: un cilindro basso e allungato.
-		Oblique.draw_prism(self, Oblique.ellipse(Vector2.ZERO, 30.0, 16.0, _facing.angle()), 0.0, 14.0, color, Color(OUTLINE, _alpha))
-		return
-	var body_top := 44.0 * crouch
-	Oblique.draw_prism(self, Oblique.ellipse(Vector2.ZERO, 21.0, 17.0), 0.0, body_top, color, Color(OUTLINE, _alpha))
-	var head_h := body_top + 17.0
-	var head := Oblique.lift(Vector2.ZERO, head_h)
-	draw_circle(head, 17.0, Color(0.95, 0.8, 0.62, _alpha))
-	draw_arc(head, 17.0, 0.0, TAU, 24, Color(OUTLINE, _alpha), 2.0)
-	# Occhi: visibili quando guarda verso la camera o di lato.
-	if _facing.y > -0.45:
-		var side := _facing.orthogonal()
-		var eye_center := head + Vector2(_facing.x * 7.0, 2.0 + _facing.y * 4.0)
-		for k: float in [-1.0, 1.0]:
-			draw_circle(eye_center + Vector2(side.x, side.y * 0.3) * 4.5 * k, 2.3, Color(OUTLINE, _alpha))
-	else:
-		# Di spalle: si vede la nuca.
-		draw_circle(head + Vector2(0, -3), 10.0, Color(0.4, 0.28, 0.18, _alpha))
+	Oblique.draw_shadow(self, Vector2(0, -2), 26.0, 11.0, 0.35 * _alpha)
 	if _drinking:
-		draw_circle(Oblique.lift(_facing * 14.0, 30.0), 7.0, Color(0.3, 0.95, 0.45, 0.9))
+		# Pozione in mano: un bagliore verde davanti al cacciatore.
+		draw_circle(Oblique.lift(_facing * 14.0, 40.0), 7.0, Color(0.3, 0.95, 0.45, 0.9))
