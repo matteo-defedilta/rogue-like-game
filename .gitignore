@@ -19,3 +19,6 @@ Thumbs.db
 .vscode/
 *.swp
 .lpc_cache/
+
+# Anteprime d'arte generate (non sono asset del gioco)
+tools/art/*.png

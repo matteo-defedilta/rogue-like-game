@@ -1,38 +1,44 @@
 class_name GruvakVisual
 extends Node2D
-## Disegno del Gruvak in vista 3/4 con lo sprite LPC "Wild Boar" placeholder (vedi assets/sprites/lpc).
-## Tre strati sovrapposti, uno per parte: corpo, elmo del muso, corazza dorsale.
+## Disegno del Gruvak in vista 3/4: pixel art ricavata da render 3D con Codixel
+## (vedi tools/art/gruvak_sprites.js e CREDITS.md).
+## Tre strati sovrapposti, uno per parte: corpo, zanne, corazza dorsale.
 ## Quando una parte si rompe, il suo strato sparisce: si vede subito cosa hai rotto.
 ## Le Hurtbox restano sul pavimento (gruvak.tscn); il disegno le "copre" soltanto.
 
-const FRAME := 64
-const SCALE := 5.0
+const FRAME := 152
+## Stessa densità di pixel del cacciatore (scala 2).
+const SCALE := 2.0
 ## Punto del fotogramma (pixel dello sheet) che sta sull'origine del mostro: il centro del corpo a terra.
-const FOOT := Vector2(32, 46)
+const FOOT := Vector2(76, 115)
+## Fotogrammi del ciclo di camminata.
+const WALK_FRAMES := 8
+## Spostamento in avanti (pixel dello schermo) nel fotogramma di massima estensione della zannata laterale.
+const LUNGE := 24.0
 ## Le viste laterali sono più leggibili per un corpo lungo: le preferiamo fino a ~52° dall'orizzontale.
 const SIDE_BIAS := 1.3
 
 const SHEETS := {
 	&"body": {
-		&"stand": preload("res://assets/sprites/lpc/gruvak/gruvak_body_stand.png"),
-		&"walk": preload("res://assets/sprites/lpc/gruvak/gruvak_body_walk.png"),
-		&"attack": preload("res://assets/sprites/lpc/gruvak/gruvak_body_attack.png"),
-		&"die": preload("res://assets/sprites/lpc/gruvak/gruvak_body_die.png"),
+		&"stand": preload("res://assets/sprites/gruvak/gruvak_body_stand.png"),
+		&"walk": preload("res://assets/sprites/gruvak/gruvak_body_walk.png"),
+		&"attack": preload("res://assets/sprites/gruvak/gruvak_body_attack.png"),
+		&"die": preload("res://assets/sprites/gruvak/gruvak_body_die.png"),
 	},
 	&"snout": {
-		&"stand": preload("res://assets/sprites/lpc/gruvak/gruvak_snout_stand.png"),
-		&"walk": preload("res://assets/sprites/lpc/gruvak/gruvak_snout_walk.png"),
-		&"attack": preload("res://assets/sprites/lpc/gruvak/gruvak_snout_attack.png"),
-		&"die": preload("res://assets/sprites/lpc/gruvak/gruvak_snout_die.png"),
+		&"stand": preload("res://assets/sprites/gruvak/gruvak_snout_stand.png"),
+		&"walk": preload("res://assets/sprites/gruvak/gruvak_snout_walk.png"),
+		&"attack": preload("res://assets/sprites/gruvak/gruvak_snout_attack.png"),
+		&"die": preload("res://assets/sprites/gruvak/gruvak_snout_die.png"),
 	},
 	&"back_plate": {
-		&"stand": preload("res://assets/sprites/lpc/gruvak/gruvak_back_stand.png"),
-		&"walk": preload("res://assets/sprites/lpc/gruvak/gruvak_back_walk.png"),
-		&"attack": preload("res://assets/sprites/lpc/gruvak/gruvak_back_attack.png"),
-		&"die": preload("res://assets/sprites/lpc/gruvak/gruvak_back_die.png"),
+		&"stand": preload("res://assets/sprites/gruvak/gruvak_back_stand.png"),
+		&"walk": preload("res://assets/sprites/gruvak/gruvak_back_walk.png"),
+		&"attack": preload("res://assets/sprites/gruvak/gruvak_back_attack.png"),
+		&"die": preload("res://assets/sprites/gruvak/gruvak_back_die.png"),
 	},
 }
-## Ordine degli strati dal basso verso l'alto (l'elmo sta sotto la corazza, come nel pacchetto originale).
+## Ordine degli strati dal basso verso l'alto.
 const LAYER_ORDER: Array[StringName] = [&"body", &"snout", &"back_plate"]
 
 var _broken: Dictionary[StringName, bool] = {}
@@ -87,16 +93,16 @@ func _update_sprites(delta: float) -> void:
 	var frame := 0
 	match _state:
 		Gruvak.State.CHASE:
-			_anim_time += delta * (11.0 if _enraged else 8.0)
+			_anim_time += delta * (22.0 if _enraged else 16.0)
 			anim = &"walk"
-			frame = int(_anim_time) % 4
+			frame = int(_anim_time) % WALK_FRAMES
 		Gruvak.State.CHARGING:
-			_anim_time += delta * 16.0
+			_anim_time += delta * 32.0
 			anim = &"walk"
-			frame = int(_anim_time) % 4
+			frame = int(_anim_time) % WALK_FRAMES
 		Gruvak.State.SKID:
 			anim = &"walk"
-			frame = 1
+			frame = 2
 		Gruvak.State.SWIPE_WINDUP, Gruvak.State.TRENCH_WINDUP:
 			# Testa bassa: primi fotogrammi della zannata.
 			anim = &"attack"
@@ -112,10 +118,10 @@ func _update_sprites(delta: float) -> void:
 			frame = mini(int(_state_time * 8.0), 3)
 
 	var row := LpcSheet.row_for(_facing, SIDE_BIAS)
-	# Il pacchetto consiglia di spostare il cinghiale in avanti nel fotogramma 3 della zannata laterale.
+	# Nella zannata laterale il corpo scatta in avanti quando la testa sale (fotogramma 3).
 	var lunge := Vector2.ZERO
 	if anim == &"attack" and frame == 3 and (row == LpcSheet.ROW_LEFT or row == LpcSheet.ROW_RIGHT):
-		lunge.x = 6.0 * (1.0 if row == LpcSheet.ROW_RIGHT else -1.0)
+		lunge.x = LUNGE * (1.0 if row == LpcSheet.ROW_RIGHT else -1.0)
 
 	# Tremore prima degli attacchi (un altro "telegrafo") e durante il ruggito.
 	var shake := Vector2.ZERO
@@ -141,7 +147,7 @@ func _update_sprites(delta: float) -> void:
 		var sprite := _layers[id]
 		sprite.visible = not _broken.get(id, false)
 		LpcSheet.show(sprite, SHEETS[id][anim], FRAME, sheet_row, frame)
-		sprite.position = shake + lunge * SCALE
+		sprite.position = shake + lunge
 		sprite.modulate = tint
 
 
@@ -156,7 +162,7 @@ func _draw() -> void:
 func _draw_overlay() -> void:
 	# Stelline di stordimento sopra la testa.
 	if _state in [Gruvak.State.CRASHED, Gruvak.State.STAGGER]:
-		var top := Vector2(_facing.x * 90.0, -190.0)
+		var top := Vector2(_facing.x * 90.0, -170.0)
 		for i in 3:
 			var a := _time * 4.0 + i * TAU / 3.0
 			_overlay.draw_circle(top + Vector2(cos(a) * 45.0, sin(a) * 14.0), 7.0, Color(1, 0.95, 0.4))
