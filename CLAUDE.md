@@ -36,6 +36,9 @@ godot --headless --path . --fixed-fps 60 -s res://tests/smoke/combat_bot.gd -- 2
 # Rigenera gli effetti sonori placeholder (serve numpy)
 python3 tools/generate_sfx.py
 
+# Anteprima di stile del Gruvak disegnato con Codixel (serve Node; scrive tools/art/gruvak_preview.png)
+node tools/art/gruvak_preview.js
+
 # Riscarica e ricompone gli sprite placeholder LPC (serve Pillow; rete verso github.com e opengameart.org)
 python3 tools/build_lpc_sprites.py
 ```
@@ -69,6 +72,8 @@ tests/
   unit/test_*.gd      test (estendono TestCase)
   smoke/              bot che gioca una caccia (prova di fumo, non fa parte dei test unitari)
 tools/                script di supporto fuori da Godot (es. generatore di suoni)
+  art/                script Node che disegnano sprite con Codixel
+.claude/skills/codixel/  skill Codixel (MIT): pixel art scritta in codice, vedi UPSTREAM.md
 docs/                 GDD e altri documenti di design
 CREDITS.md            fonti e licenze di ogni asset
 ```
