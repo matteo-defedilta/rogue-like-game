@@ -71,7 +71,7 @@ position = Vector2(1850, 800)
 
 [node name="Camera" type="Camera2D" parent="."]
 limit_left = -250
-limit_top = -250
+limit_top = -380
 limit_right = 2850
 limit_bottom = 1850
 script = ExtResource("4_camera")

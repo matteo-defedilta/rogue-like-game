@@ -1,6 +1,6 @@
 class_name PlayerVisual
 extends Node2D
-## Disegno placeholder del cacciatore: un cerchio con un "naso" che indica la direzione.
+## Disegno placeholder del cacciatore in vista 3/4: un cilindro con la testa sopra.
 
 const BODY_COLOR := Color(0.25, 0.55, 0.95)
 const OUTLINE := Color(0.08, 0.1, 0.18)
@@ -28,21 +28,33 @@ func update_state(player: Player) -> void:
 
 
 func _draw() -> void:
-	# Ombra
-	draw_set_transform(Vector2(0, 18), 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 26.0, Color(0, 0, 0, 0.3))
-	draw_set_transform(Vector2.ZERO, _facing.angle(), Vector2(1.0 + _squash * 0.35, 1.0 - _squash * 0.25))
+	# Vista 3/4: il cacciatore è un "cilindro" in piedi con la testa sopra.
 	var color := BODY_COLOR
 	if _dead:
 		color = Color(0.35, 0.38, 0.45)
 	elif _flash:
 		color = Color(1, 0.45, 0.45)
 	color.a = _alpha
-	draw_circle(Vector2.ZERO, 24.0, color)
-	draw_arc(Vector2.ZERO, 24.0, 0.0, TAU, 32, Color(OUTLINE, _alpha), 3.0)
-	# Direzione
-	var nose := PackedVector2Array([Vector2(16, -9), Vector2(32, 0), Vector2(16, 9)])
-	draw_colored_polygon(nose, Color(0.95, 0.85, 0.55, _alpha))
+	var crouch := 1.0 - _squash * 0.4
+	Oblique.draw_shadow(self, Vector2.ZERO, 27.0, 14.0, 0.35 * _alpha)
+	if _dead:
+		# A terra: un cilindro basso e allungato.
+		Oblique.draw_prism(self, Oblique.ellipse(Vector2.ZERO, 30.0, 16.0, _facing.angle()), 0.0, 14.0, color, Color(OUTLINE, _alpha))
+		return
+	var body_top := 44.0 * crouch
+	Oblique.draw_prism(self, Oblique.ellipse(Vector2.ZERO, 21.0, 17.0), 0.0, body_top, color, Color(OUTLINE, _alpha))
+	var head_h := body_top + 17.0
+	var head := Oblique.lift(Vector2.ZERO, head_h)
+	draw_circle(head, 17.0, Color(0.95, 0.8, 0.62, _alpha))
+	draw_arc(head, 17.0, 0.0, TAU, 24, Color(OUTLINE, _alpha), 2.0)
+	# Occhi: visibili quando guarda verso la camera o di lato.
+	if _facing.y > -0.45:
+		var side := _facing.orthogonal()
+		var eye_center := head + Vector2(_facing.x * 7.0, 2.0 + _facing.y * 4.0)
+		for k: float in [-1.0, 1.0]:
+			draw_circle(eye_center + Vector2(side.x, side.y * 0.3) * 4.5 * k, 2.3, Color(OUTLINE, _alpha))
+	else:
+		# Di spalle: si vede la nuca.
+		draw_circle(head + Vector2(0, -3), 10.0, Color(0.4, 0.28, 0.18, _alpha))
 	if _drinking:
-		draw_circle(Vector2(10, 14), 8.0, Color(0.3, 0.95, 0.45, 0.9))
-	draw_set_transform(Vector2.ZERO)
+		draw_circle(Oblique.lift(_facing * 14.0, 30.0), 7.0, Color(0.3, 0.95, 0.45, 0.9))

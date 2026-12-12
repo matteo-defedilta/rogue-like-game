@@ -109,6 +109,12 @@ Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile 
 - I tempi delle mosse (startup, active, recovery) stanno nei `.tres` di `data/attacks/`: si tarano senza toccare il codice.
 - I nodi di gioco non suonano e non scuotono la camera da soli: emettono segnali (`sound_requested`, `attack_landed`...) e l'arena li collega a `SfxPlayer`, `GameCamera` e `GameFeel`.
 
+### 7. Vista 3/4 obliqua
+- Il gioco vive sul **pavimento**: `position`, collisioni, Hitbox e Hurtbox sono tutte sul piano 2D. Non spostare mai una forma di collisione per farla "combaciare" col disegno.
+- Solo il disegno aggiunge l'altezza: `Oblique.lift(punto, quota)` sposta un punto verso l'alto dello schermo, `Oblique.draw_prism` disegna un volume estruso dal suo ingombro a terra, `Oblique.draw_shadow` l'ombra.
+- L'ordine di disegno tra entità lo fa lo **y-sort** del nodo `Entities` (chi sta più in basso sullo schermo è davanti). Dentro un'entità, i pezzi si disegnano dal più lontano al più vicino.
+- La mira col mouse parte dal busto (`Player.AIM_HEIGHT`), non dai piedi.
+
 ### Layer di collisione (2D physics)
 | # | Nome | Uso |
 |---|---|---|

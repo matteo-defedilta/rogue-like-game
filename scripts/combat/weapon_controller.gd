@@ -61,6 +61,11 @@ func cancel() -> void:
 	pass
 
 
+## Vista 3/4: true se in questo momento l'arma va disegnata dietro a chi la impugna.
+func is_behind_user() -> bool:
+	return false
+
+
 ## Livello di carica corrente (0 = nessuna carica). Usato dall'HUD.
 func charge_level() -> int:
 	return 0

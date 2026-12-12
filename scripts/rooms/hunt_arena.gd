@@ -124,7 +124,8 @@ func _on_player_attack_landed(hit: HitData, _hurtbox: Hurtbox) -> void:
 
 func _on_monster_damaged(amount: int, at: Vector2, is_crit: bool, multiplier: float) -> void:
 	_stats["damage"] += amount
-	DamageNumber.spawn(effects, at, amount, is_crit, multiplier)
+	# Vista 3/4: i numeri escono dal corpo, non dal pavimento.
+	DamageNumber.spawn(effects, Oblique.lift(at, 80.0), amount, is_crit, multiplier)
 
 
 func _on_part_broken(part: MonsterPartData, at: Vector2) -> void:
@@ -139,7 +140,7 @@ func _on_part_broken(part: MonsterPartData, at: Vector2) -> void:
 func _on_attack_deflected(at: Vector2) -> void:
 	camera.add_trauma(0.25)
 	feel.hitstop(0.05)
-	Sparks.spawn(effects, at)
+	Sparks.spawn(effects, Oblique.lift(at, 30.0))
 
 
 func _on_player_hurt(_amount: int) -> void:
