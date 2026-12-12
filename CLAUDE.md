@@ -72,7 +72,7 @@ Sono l'equivalente di servizi globali. Pochi e con responsabilità chiare:
 |---|---|
 | `Events` | Bus di segnali tra sistemi lontani (UI, audio, statistiche). Tra nodi vicini usa segnali diretti. |
 | `Database` | Carica `data/` all'avvio e fornisce lookup per id (`Database.get_item(&"gruvak_hide")`). Sola lettura. |
-| `Profile` | Progressione permanente: magazzino, monete, armi possedute. Salva/carica JSON in `user://`. |
+| `Profile` | Progressione permanente: magazzino, lire (la moneta del gioco, `coins` nel codice), armi possedute. Salva/carica JSON in `user://`. |
 
 Non aggiungere autoload senza un motivo forte: lo stato globale rende difficile testare.
 

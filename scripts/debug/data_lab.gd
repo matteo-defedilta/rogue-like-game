@@ -51,7 +51,7 @@ func _craft(weapon: WeaponData) -> void:
 
 
 func _refresh() -> void:
-	var text := "[b]Monete:[/b] %d\n\n[b]Magazzino[/b]\n" % Profile.coins
+	var text := "[b]Lire:[/b] %d\n\n[b]Magazzino[/b]\n" % Profile.coins
 	if Profile.stash.is_empty():
 		text += "  (vuoto: simula una caccia)\n"
 	for id in Profile.stash.ids():
@@ -71,7 +71,7 @@ func _refresh() -> void:
 			continue
 		var status := Crafting.check(weapon, Profile.stash, Profile.owned_weapon_ids, Profile.coins)
 		var button := Button.new()
-		button.text = "%s  ←  %s + %d monete" % [
+		button.text = "%s  ←  %s + %d lire" % [
 			weapon.display_name, _format_items(weapon.recipe.ingredients), weapon.recipe.coin_cost]
 		button.disabled = status != Crafting.Result.OK
 		button.tooltip_text = Crafting.Result.keys()[status]

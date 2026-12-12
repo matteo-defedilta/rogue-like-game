@@ -1,6 +1,6 @@
 extends Node
 ## Progressione permanente del giocatore (autoload "Profile"):
-## magazzino materiali, monete, armi possedute. Sopravvive tra le run.
+## magazzino materiali, lire (la moneta del gioco, `coins` nel codice), armi possedute. Sopravvive tra le run.
 ## Salva in JSON su user:// (su Windows: %APPDATA%/Godot/app_userdata/<progetto>/).
 
 signal coins_changed(coins: int)

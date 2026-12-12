@@ -13,7 +13,7 @@
 [sub_resource type="Resource" id="Resource_h8853"]
 script = ExtResource("1_33bgy")
 item = ExtResource("2_vf8fr")
-weight = 60.0
+weight = 58.0
 max_amount = 2
 
 [sub_resource type="Resource" id="Resource_vd6f2"]
@@ -29,7 +29,7 @@ weight = 10.0
 [sub_resource type="Resource" id="Resource_rvvw7"]
 script = ExtResource("1_33bgy")
 item = ExtResource("5_pesuw")
-weight = 2.0
+weight = 4.0
 
 [sub_resource type="Resource" id="Resource_j7tsy"]
 script = ExtResource("6_5mjj6")
