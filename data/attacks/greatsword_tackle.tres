@@ -17,4 +17,5 @@ arc_degrees = 110.0
 lunge = 120.0
 hitstop = 0.05
 shake = 0.25
+stamina_cost = 25.0
 swing_style = 3

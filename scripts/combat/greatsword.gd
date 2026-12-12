@@ -53,6 +53,9 @@ const TRAIL_FRAMES := 9
 @export var charge_thresholds: Array[float] = [0.0, 0.7, 1.4]
 ## Oltre questo tempo il colpo parte da solo (come in Monster Hunter).
 @export var max_charge_time: float = 2.3
+## Carica minima: anche premendo e rilasciando subito, la lama si alza almeno
+## per questo tempo. Evita i caricati "istantanei" premendo R a ripetizione.
+@export var min_charge_time: float = 0.35
 ## Velocità di camminata mentre carichi.
 @export_range(0.0, 1.0) var charge_move_multiplier: float = 0.2
 
@@ -61,6 +64,10 @@ const TRAIL_FRAMES := 9
 @export_range(0.0, 1.0) var dodge_cancel_from: float = 0.5
 ## Frazione del recupero entro cui si può ancora continuare la combo.
 @export_range(0.0, 1.0) var combo_window: float = 0.75
+## Frazione del recupero da aspettare prima che parta la mossa successiva nella
+## catena dei caricati (caricato → Spallata → caricato forte): i colpi pesanti
+## devono "pesare", non si concatenano all'istante.
+@export_range(0.0, 1.0) var heavy_chain_from: float = 0.35
 ## Velocità con cui la lama torna in posa e segue la mira (più alto = più scattante).
 @export var blade_follow_speed: float = 9.0
 
@@ -77,6 +84,8 @@ var _heavy_held: bool = false
 var _current_level: int = 0
 ## True se la carica in corso è quella "forte" (dopo una Spallata).
 var _strong_charge: bool = false
+## Il tasto pesante è stato rilasciato prima della carica minima.
+var _release_pending: bool = false
 ## Angolo della lama disegnata, relativo alla rotazione del nodo (radianti).
 var _blade_angle: float = deg_to_rad(REST_ANGLE)
 var _startup_from: float = 0.0
@@ -126,7 +135,10 @@ func press_heavy() -> void:
 func release_heavy() -> void:
 	_heavy_held = false
 	if state == State.CHARGING:
-		_release_charge()
+		if charge_time >= min_charge_time:
+			_release_charge()
+		else:
+			_release_pending = true
 
 
 func is_busy() -> bool:
@@ -218,17 +230,35 @@ func _buffer(input: ComboInput) -> void:
 	if not chains:
 		return
 	if phase == Phase.RECOVERY:
-		if phase_time <= current_attack.recovery * combo_window:
+		if phase_time > current_attack.recovery * combo_window:
+			return
+		if phase_time >= _chain_delay():
 			_continue_combo(input)
+		else:
+			_buffered = input
 	else:
 		_buffered = input
+
+
+## Secondi di recupero da aspettare prima di passare alla mossa successiva.
+## La combo leggera (Fendente, Spazzata) scorre subito; la catena dei caricati no.
+func _chain_delay() -> float:
+	if current_attack == slash or current_attack == sweep:
+		return 0.0
+	return current_attack.recovery * heavy_chain_from
+
+
+## Consuma la stamina della mossa. False se non basta (la mossa non parte).
+func _pay(attack: AttackData) -> bool:
+	return stamina == null or stamina.spend(attack.stamina_cost)
 
 
 func _continue_combo(input: ComboInput) -> void:
 	_buffered = ComboInput.NONE
 	var next := next_in_combo(current_attack, input)
 	if next != null:
-		_start(next, -_swing_sign)
+		if _pay(next):
+			_start(next, -_swing_sign)
 	elif input == ComboInput.HEAVY and current_attack == tackle:
 		# Spallata → carica forte, da tenere premuta.
 		_start_charge(0.0, true)
@@ -298,10 +328,14 @@ func _update_swing(delta: float) -> void:
 				phase_time = 0.0
 				if current_attack.swing_style == AttackData.SwingStyle.SLAM:
 					_start_impact()
-				if _buffered != ComboInput.NONE:
+				if _buffered != ComboInput.NONE and _chain_delay() <= 0.0:
 					_continue_combo(_buffered)
 		Phase.RECOVERY:
 			_animate_recovery(phase_time / maxf(current_attack.recovery, 0.001))
+			if _buffered != ComboInput.NONE and phase_time >= _chain_delay():
+				_continue_combo(_buffered)
+				if state != State.SWING or phase != Phase.RECOVERY:
+					return
 			if phase_time >= current_attack.recovery:
 				state = State.IDLE
 				_current_level = 0
@@ -374,6 +408,7 @@ func _animate_recovery(t: float) -> void:
 func _start_charge(initial_time: float, strong: bool = false) -> void:
 	state = State.CHARGING
 	_strong_charge = strong
+	_release_pending = false
 	_buffered = ComboInput.NONE
 	charge_time = initial_time
 	_current_level = _level_for(initial_time)
@@ -386,7 +421,7 @@ func _update_charge(delta: float) -> void:
 	if level > _current_level:
 		_current_level = level
 		sound_requested.emit(StringName("charge_%d" % level))
-	if charge_time >= max_charge_time:
+	if charge_time >= max_charge_time or (_release_pending and charge_time >= min_charge_time):
 		_release_charge()
 
 

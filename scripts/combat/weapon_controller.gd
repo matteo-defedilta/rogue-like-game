@@ -15,6 +15,9 @@ enum Pose { FREE, WINDUP, STRIKE, RECOVER }
 
 var data: WeaponData
 var rng: RandomNumberGenerator
+## Stamina di chi impugna l'arma (la imposta il giocatore). Le mosse con
+## `stamina_cost` la consumano; se è null le mosse sono gratis (es. nei test).
+var stamina: Stamina
 
 
 func setup(p_data: WeaponData, p_rng: RandomNumberGenerator) -> void:
