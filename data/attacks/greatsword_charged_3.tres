@@ -16,3 +16,4 @@ arc_degrees = 130.0
 lunge = 40.0
 hitstop = 0.16
 shake = 0.7
+swing_style = 1

@@ -103,6 +103,8 @@ Ogni mutazione aumenta la difficoltà e aggiunge al bottino **materiali "corrott
   - **L → L → R:** Fendente, Spazzata, **Montante** (rompe bene le parti, x1,6 sulle parti).
   - **L → R:** Fendente e poi **carica di slancio**, che parte già dal livello II.
 - **Colpo caricato** (attacco pesante tenuto premuto): 3 livelli (subito, 0,7 s, 1,4 s), con bagliore e suono a ogni livello. Rilasci per colpire; oltre 2,3 s parte da solo. Il livello III vale 3 volte il fendente e danneggia le parti 1,8 volte di più. Mentre carichi cammini molto piano.
+- **Catena dei caricati** (come in Monster Hunter): dopo un colpo caricato, **R** fa una **Spallata** (colpo rapido di spalla con la lama piatta, x0,6, spinge indietro). Se dopo la Spallata **tieni premuto R** parte il **Colpo caricato forte**: stessi 3 livelli ma più potente (III = x3,9, x2 sulle parti) e con un bagliore bianco-azzurro. Dopo il caricato forte, R fa di nuovo la Spallata e la catena può continuare. È il modo di fare tanti danni quando il mostro è stordito o in recupero.
+- **Animazioni:** il cacciatore impugna lo spadone (sprite in pixel art del progetto) e lo tiene dritto accanto a sé quando è a riposo. Ogni mossa ha uno stile di animazione scelto nel suo `.tres` (`swing_style`): **fendente orizzontale** (Fendente, Spazzata), **colpo dall'alto** (Colpo discendente e caricati: la lama si alza sopra la testa e cade, con onda d'urto e polvere a terra), **montante** (dal basso verso l'alto), **spallata**. La scia segue la punta della lama; durante la carica la lama è alzata dietro la testa.
 - **Impegno:** un colpo iniziato non si annulla. La schivata diventa possibile solo nella seconda metà del recupero.
 - **Schivata:** scatto di 0,28 s, invulnerabile per 0,22 s, costa 25 di stamina su 100 (ricarica 20 al secondo dopo 0,9 s; serve tutto il costo per schivare). Rallentata dopo il primo playtest: prima era quasi impossibile finirla. Si passa attraverso i mostri. **Schivata perfetta** (colpo evitato nei primi 0,12 s): +30 stamina e un attimo di rallentatore.
 - **Pozioni:** 3, curano 60 PV su 150 dopo 0,9 s in cui cammini piano. Se vieni colpito mentre bevi, la pozione è persa (come in Monster Hunter).
@@ -252,6 +254,7 @@ Fucina, Mercante, Bacheca dei contratti, Magazzino, Bestiario, Area di allenamen
 | 12/2026 | Vista 3/4 obliqua (stile Isaac/Gungeon) al posto della vista dall'alto pura; scartato l'isometrico stile Hades perché costa molto di più in codice e arte. |
 | 12/2026 | Placeholder grafici: dalle forme geometriche agli sprite LPC (cacciatore, Gruvak = "LPC Wild Boar" corazzato, erba, rocce e alberi). Le parti rompibili del Gruvak sono strati separati: elmo del muso e corazza dorsale spariscono quando si rompono. |
 | 12/2026 | Il bottino delle parti rotte cade a terra subito (feedback immediato), ma si tiene solo se la caccia riesce. A fine caccia ciò che è rimasto a terra viene raccolto in automatico. |
+| 12/2026 | Spadone impugnato (sprite disegnato dal progetto: i pacchetti LPC e OpenGameArt non hanno uno spadone adatto a una vista 3/4 con arma ruotata) e catena dei caricati alla Monster Hunter: caricato → Spallata → caricato forte. |
 
 ## 17. Domande aperte
 

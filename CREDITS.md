@@ -10,7 +10,8 @@ Si usano solo asset con licenza libera anche per uso commerciale (preferibilment
 | Cacciatore (sprite composto) | Autori LPC vari (elenco completo nel file crediti LPC) | [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) | CC-BY-SA 3.0 / GPL 3.0 (+ OGA-BY 3.0) |
 | Gruvak ("LPC Wild Boar" con armatura) | Benjamin K. Smith (BenCreating), Daniel Eddeland (daneeklu), Lanea Zimmerman (Sharm); commissionato da Castelonia | [OpenGameArt](https://opengameart.org/content/lpc-wild-boar) | CC-BY-SA 3.0 / GPL 3.0 |
 | Erba, terra, rocce, alberi, cespugli ("LPC Tile Atlas") | Casper Nilsson e autori LPC vari (`assets/sprites/lpc/terrain/Attribution.txt`) | [OpenGameArt](https://opengameart.org/content/lpc-tile-atlas) | CC-BY-SA 3.0 / GPL 3.0 |
-| Effetti, telegrafi, lama dello spadone, interfaccia | Progetto (disegnati da codice con `_draw()`) | `scripts/` | Del progetto |
+| Spadone impugnato (`assets/sprites/weapons/greatsword.png`) | Progetto, pixel art generata da script | `tools/draw_greatsword.py` | CC0 1.0 |
+| Effetti, telegrafi, scie dei colpi, interfaccia | Progetto (disegnati da codice con `_draw()`) | `scripts/` | Del progetto |
 
 Gli sprite LPC sono **placeholder**: autori e licenze di ogni strato sono in [`assets/sprites/lpc/CREDITS_LPC.md`](assets/sprites/lpc/CREDITS_LPC.md).
 Si rigenerano con `python3 tools/build_lpc_sprites.py`. La licenza CC-BY-SA permette l'uso commerciale ma obbliga a

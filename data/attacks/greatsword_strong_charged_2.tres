@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"greatsword_strong_charged_2"
+display_name = "Colpo caricato forte II"
+motion_value = 2.6
+part_break_multiplier = 1.6
+startup = 0.1
+active = 0.12
+recovery = 0.6
+reach = 170.0
+arc_degrees = 135.0
+lunge = 35.0
+hitstop = 0.13
+shake = 0.55
+swing_style = 1

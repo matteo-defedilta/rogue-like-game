@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AttackData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"greatsword_tackle"
+display_name = "Spallata"
+motion_value = 0.6
+part_break_multiplier = 1.0
+knockback = 250.0
+startup = 0.06
+active = 0.16
+recovery = 0.3
+reach = 95.0
+arc_degrees = 110.0
+lunge = 120.0
+hitstop = 0.05
+shake = 0.25
+swing_style = 3

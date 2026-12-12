@@ -74,6 +74,11 @@ func pose() -> Pose:
 	return Pose.FREE
 
 
+## Avanzamento (0..1) della fase corrente della posa: serve a scegliere il fotogramma giusto.
+func pose_progress() -> float:
+	return 0.0
+
+
 ## Livello di carica corrente (0 = nessuna carica). Usato dall'HUD.
 func charge_level() -> int:
 	return 0

@@ -53,13 +53,14 @@ func update_state(player: Player) -> void:
 		_walk_time += delta
 		LpcSheet.show(_sprite, TEX_RUN, FRAME, row, int(_walk_time * RUN_FPS * 1.5) % 8)
 	elif player.weapon != null and player.weapon.pose() != WeaponController.Pose.FREE:
-		# Lo sheet "slash" ha 6 fotogrammi: braccia alzate, colpo, ritorno.
-		var frame := 1
+		# Lo sheet "slash" ha 6 fotogrammi: 0-2 braccia che salgono, 3-4 colpo, 5 chiusura.
+		var progress := player.weapon.pose_progress()
+		var frame := 5
 		match player.weapon.pose():
+			WeaponController.Pose.WINDUP:
+				frame = mini(int(progress * 3.0), 2)
 			WeaponController.Pose.STRIKE:
-				frame = 3
-			WeaponController.Pose.RECOVER:
-				frame = 5
+				frame = 3 if progress < 0.5 else 4
 		LpcSheet.show(_sprite, TEX_SLASH, FRAME, row, frame)
 	elif moving:
 		_walk_time += delta
