@@ -10,5 +10,5 @@ extends Resource
 @export var category: GameEnums.ItemCategory = GameEnums.ItemCategory.MONSTER_MATERIAL
 @export var rarity: GameEnums.Rarity = GameEnums.Rarity.COMMON
 @export_range(1, 999) var max_stack: int = 99
-## Valore in monete quando venduto al mercante dell'accampamento.
+## Valore in lire quando venduto al mercante dell'accampamento.
 @export_range(0, 100000) var sell_value: int = 0
