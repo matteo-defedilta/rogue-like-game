@@ -6,6 +6,14 @@ extends Resource
 ##   active   = finestra in cui il colpo fa danno,
 ##   recovery = tempo in cui chi attacca è vulnerabile dopo il colpo.
 
+## Come si muove la lama (solo disegno: l'area colpita resta quella di "Area").
+##   ARC    = taglio orizzontale da un lato all'altro (fendente, spazzata).
+##   SLAM   = lama alzata sopra la testa e calata a terra (colpo discendente, caricati).
+##   RISING = taglio dal basso verso l'alto (montante).
+##   TACKLE = spallata: la lama resta di piatto davanti al corpo e si avanza.
+## Aggiungi nuovi valori solo in fondo: i .tres li salvano come numeri.
+enum SwingStyle { ARC, SLAM, RISING, TACKLE }
+
 @export var id: StringName
 @export var display_name: String
 
@@ -31,6 +39,9 @@ extends Resource
 @export_range(1.0, 360.0) var arc_degrees: float = 90.0
 ## Passo in avanti durante il colpo, in pixel.
 @export_range(0.0, 500.0) var lunge: float = 0.0
+
+@export_group("Animazione")
+@export var swing_style: SwingStyle = SwingStyle.ARC
 
 @export_group("Sensazione")
 ## Pausa del tempo all'impatto ("hitstop"): rende il colpo pesante.

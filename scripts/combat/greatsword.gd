@@ -6,17 +6,18 @@ extends WeaponController
 ##   L → L → R   Fendente, Spazzata, Montante (ottimo per rompere le parti).
 ##   L → R       Fendente e poi carica che parte già dal livello II ("carica di slancio").
 ## Attacco pesante tenuto premuto: carica a 3 livelli, rilascia per colpire.
+## Catena dei caricati (come in Monster Hunter):
+##   caricato → R Spallata → tieni R Colpo caricato forte (più potente) → R Spallata → ...
 ## Un colpo iniziato non si annulla: la schivata è possibile solo nella seconda metà del recupero.
 
 enum State { IDLE, SWING, CHARGING }
 enum Phase { STARTUP, ACTIVE, RECOVERY }
 enum ComboInput { NONE, LIGHT, HEAVY }
 
-## Posa di riposo della lama (gradi rispetto alla mira): sulla schiena.
-const REST_ANGLE := 150.0
-const CHARGE_ANGLE := -140.0
-## Quota a cui si impugna la lama (vista 3/4).
-const HAND_HEIGHT := 32.0
+## Quota delle mani del cacciatore (vista 3/4): da qui parte l'alone della carica.
+const HAND_HEIGHT := 30.0
+## Distanza dal cacciatore a cui la punta tocca terra nel colpo dall'alto.
+const IMPACT_DISTANCE := 120.0
 
 @export_group("Mosse")
 @export var slash: AttackData
@@ -27,12 +28,19 @@ const HAND_HEIGHT := 32.0
 @export var rising: AttackData
 ## Una mossa per livello di carica (indice 0 = livello 1).
 @export var charged: Array[AttackData] = []
+## Spallata: dopo un colpo caricato, collega al caricato forte.
+@export var tackle: AttackData
+## Caricati forti, uno per livello: si caricano solo dopo una Spallata.
+@export var strong_charged: Array[AttackData] = []
 
 @export_group("Carica")
 ## Secondi di pressione per raggiungere ogni livello.
 @export var charge_thresholds: Array[float] = [0.0, 0.7, 1.4]
 ## Oltre questo tempo il colpo parte da solo (come in Monster Hunter).
 @export var max_charge_time: float = 2.3
+## Carica minima: anche premendo e rilasciando subito, la lama si alza almeno
+## per questo tempo. Evita i caricati "istantanei" premendo R a ripetizione.
+@export var min_charge_time: float = 0.35
 ## Velocità di camminata mentre carichi.
 @export_range(0.0, 1.0) var charge_move_multiplier: float = 0.2
 
@@ -41,6 +49,10 @@ const HAND_HEIGHT := 32.0
 @export_range(0.0, 1.0) var dodge_cancel_from: float = 0.5
 ## Frazione del recupero entro cui si può ancora continuare la combo.
 @export_range(0.0, 1.0) var combo_window: float = 0.75
+## Frazione del recupero da aspettare prima che parta la mossa successiva nella
+## catena dei caricati (caricato → Spallata → caricato forte): i colpi pesanti
+## devono "pesare", non si concatenano all'istante.
+@export_range(0.0, 1.0) var heavy_chain_from: float = 0.35
 ## Velocità con cui la lama torna in posa e segue la mira (più alto = più scattante).
 @export var blade_follow_speed: float = 9.0
 
@@ -55,9 +67,14 @@ var _attack_dir: Vector2 = Vector2.RIGHT
 var _buffered: ComboInput = ComboInput.NONE
 var _heavy_held: bool = false
 var _current_level: int = 0
-## Angolo della lama disegnata, relativo alla rotazione del nodo (radianti).
-var _blade_angle: float = deg_to_rad(REST_ANGLE)
-var _startup_from: float = 0.0
+## True se la carica in corso è quella "forte" (dopo una Spallata).
+var _strong_charge: bool = false
+## Il tasto pesante è stato rilasciato prima della carica minima.
+var _release_pending: bool = false
+## Effetto d'impatto a terra del colpo discendente.
+var _impact_left: float = 0.0
+var _impact_at: Vector2 = Vector2.ZERO
+var _impact_strength: float = 1.0
 ## +1 colpo da sinistra a destra, -1 al contrario (le combo alternano il verso).
 var _swing_sign: float = 1.0
 
@@ -94,7 +111,10 @@ func press_heavy() -> void:
 func release_heavy() -> void:
 	_heavy_held = false
 	if state == State.CHARGING:
-		_release_charge()
+		if charge_time >= min_charge_time:
+			_release_charge()
+		else:
+			_release_pending = true
 
 
 func is_busy() -> bool:
@@ -146,6 +166,21 @@ func pose() -> Pose:
 	return Pose.FREE
 
 
+func pose_progress() -> float:
+	match state:
+		State.CHARGING:
+			return 1.0
+		State.SWING:
+			var length := current_attack.startup
+			match phase:
+				Phase.ACTIVE:
+					length = current_attack.active
+				Phase.RECOVERY:
+					length = current_attack.recovery
+			return clampf(phase_time / maxf(length, 0.001), 0.0, 1.0)
+	return 0.0
+
+
 func charge_level() -> int:
 	return _current_level if state == State.CHARGING else 0
 
@@ -156,25 +191,53 @@ func next_in_combo(attack: AttackData, input: ComboInput) -> AttackData:
 		return sweep if input == ComboInput.LIGHT else null
 	if attack == sweep:
 		return finisher if input == ComboInput.LIGHT else rising
+	if input == ComboInput.HEAVY and tackle != null and (attack in charged or attack in strong_charged):
+		return tackle
 	return null
 
 
+## True se dopo `attack` il tasto pesante fa partire una carica (invece di una mossa).
+func _heavy_starts_charge(attack: AttackData) -> bool:
+	return attack == slash or (attack == tackle and not strong_charged.is_empty())
+
+
 func _buffer(input: ComboInput) -> void:
-	var chains := next_in_combo(current_attack, input) != null or (input == ComboInput.HEAVY and current_attack == slash)
+	var chains := next_in_combo(current_attack, input) != null or (input == ComboInput.HEAVY and _heavy_starts_charge(current_attack))
 	if not chains:
 		return
 	if phase == Phase.RECOVERY:
-		if phase_time <= current_attack.recovery * combo_window:
+		if phase_time > current_attack.recovery * combo_window:
+			return
+		if phase_time >= _chain_delay():
 			_continue_combo(input)
+		else:
+			_buffered = input
 	else:
 		_buffered = input
+
+
+## Secondi di recupero da aspettare prima di passare alla mossa successiva.
+## La combo leggera (Fendente, Spazzata) scorre subito; la catena dei caricati no.
+func _chain_delay() -> float:
+	if current_attack == slash or current_attack == sweep:
+		return 0.0
+	return current_attack.recovery * heavy_chain_from
+
+
+## Consuma la stamina della mossa. False se non basta (la mossa non parte).
+func _pay(attack: AttackData) -> bool:
+	return stamina == null or stamina.spend(attack.stamina_cost)
 
 
 func _continue_combo(input: ComboInput) -> void:
 	_buffered = ComboInput.NONE
 	var next := next_in_combo(current_attack, input)
 	if next != null:
-		_start(next, -_swing_sign)
+		if _pay(next):
+			_start(next, -_swing_sign)
+	elif input == ComboInput.HEAVY and current_attack == tackle:
+		# Spallata → carica forte, da tenere premuta.
+		_start_charge(0.0, true)
 	elif input == ComboInput.HEAVY and current_attack == slash:
 		# L → R: la carica parte già dal livello II.
 		_start_charge(charge_thresholds[mini(1, charge_thresholds.size() - 1)])
@@ -186,16 +249,15 @@ func _physics_process(delta: float) -> void:
 		State.CHARGING:
 			_update_charge(delta)
 			rotation = lerp_angle(rotation, _aim.angle(), follow * 1.5)
-			_blade_angle = lerp_angle(_blade_angle, deg_to_rad(CHARGE_ANGLE), follow * 1.5)
 		State.SWING:
 			_update_swing(delta)
 		State.IDLE:
-			# La lama torna in posa e segue la mira con un leggero ritardo: niente scatti.
+			# Il nodo segue la mira con un leggero ritardo: niente scatti.
 			rotation = lerp_angle(rotation, _aim.angle(), follow * 1.4)
-			_blade_angle = lerp_angle(_blade_angle, deg_to_rad(REST_ANGLE), follow)
 			# Se il tasto pesante è ancora premuto alla fine di un colpo, riparte la carica.
 			if _heavy_held:
 				_start_charge(0.0)
+	_update_effects(delta)
 	queue_redraw()
 
 
@@ -207,24 +269,15 @@ func _start(attack: AttackData, swing_sign: float) -> void:
 	_buffered = ComboInput.NONE
 	_swing_sign = swing_sign
 	_attack_dir = _aim
-	# Il nodo ruota verso la nuova direzione: compensiamo l'angolo della lama
-	# così visivamente parte da dove si trovava.
-	var new_rotation := _attack_dir.angle()
-	_blade_angle = wrapf(_blade_angle + rotation - new_rotation, -PI, PI)
-	rotation = new_rotation
-	_startup_from = _blade_angle
+	rotation = _attack_dir.angle()
 	_hitbox.set_sector(attack.reach, attack.arc_degrees)
 	attack_started.emit(attack)
 
 
 func _update_swing(delta: float) -> void:
 	phase_time += delta
-	var half := deg_to_rad(current_attack.arc_degrees) * 0.5
-	var windup := (-half - deg_to_rad(25.0)) * _swing_sign
 	match phase:
 		Phase.STARTUP:
-			var t := _ease_out(phase_time / maxf(current_attack.startup, 0.001))
-			_blade_angle = lerp_angle(_startup_from, windup, t)
 			if phase_time >= current_attack.startup:
 				phase = Phase.ACTIVE
 				phase_time = 0.0
@@ -232,27 +285,28 @@ func _update_swing(delta: float) -> void:
 				_hitbox.activate(hit)
 				sound_requested.emit(&"swing_heavy" if current_attack.motion_value >= 1.5 else &"swing")
 		Phase.ACTIVE:
-			var t := _ease_in_out(phase_time / maxf(current_attack.active, 0.001))
-			_blade_angle = lerpf(-half, half, t) * _swing_sign
 			if phase_time >= current_attack.active:
 				_hitbox.deactivate()
 				phase = Phase.RECOVERY
 				phase_time = 0.0
-				if _buffered != ComboInput.NONE:
+				if current_attack.swing_style == AttackData.SwingStyle.SLAM:
+					_start_impact()
+				if _buffered != ComboInput.NONE and _chain_delay() <= 0.0:
 					_continue_combo(_buffered)
 		Phase.RECOVERY:
-			# Prima l'inerzia del colpo, poi la lama rientra dolcemente verso la posa.
-			var t := phase_time / maxf(current_attack.recovery, 0.001)
-			var settle := _ease_in_out(clampf((t - 0.35) / 0.65, 0.0, 1.0))
-			var follow_through := half * _swing_sign * (1.0 + 0.12 * sin(clampf(t * 3.0, 0.0, 1.0) * PI))
-			_blade_angle = lerp_angle(follow_through, deg_to_rad(REST_ANGLE), settle * 0.6)
+			if _buffered != ComboInput.NONE and phase_time >= _chain_delay():
+				_continue_combo(_buffered)
+				if state != State.SWING or phase != Phase.RECOVERY:
+					return
 			if phase_time >= current_attack.recovery:
 				state = State.IDLE
 				_current_level = 0
 
 
-func _start_charge(initial_time: float) -> void:
+func _start_charge(initial_time: float, strong: bool = false) -> void:
 	state = State.CHARGING
+	_strong_charge = strong
+	_release_pending = false
 	_buffered = ComboInput.NONE
 	charge_time = initial_time
 	_current_level = _level_for(initial_time)
@@ -265,7 +319,7 @@ func _update_charge(delta: float) -> void:
 	if level > _current_level:
 		_current_level = level
 		sound_requested.emit(StringName("charge_%d" % level))
-	if charge_time >= max_charge_time:
+	if charge_time >= max_charge_time or (_release_pending and charge_time >= min_charge_time):
 		_release_charge()
 
 
@@ -278,8 +332,9 @@ func _level_for(time: float) -> int:
 
 
 func _release_charge() -> void:
-	var level := clampi(_current_level, 1, charged.size())
-	_start(charged[level - 1], 1.0)
+	var moves := strong_charged if _strong_charge and not strong_charged.is_empty() else charged
+	var level := clampi(_current_level, 1, moves.size())
+	_start(moves[level - 1], 1.0)
 	_current_level = level
 
 
@@ -294,79 +349,66 @@ func _on_hit_blocked(at: Vector2) -> void:
 		deflected.emit(at)
 
 
-static func _ease_out(t: float) -> float:
-	t = clampf(t, 0.0, 1.0)
-	return 1.0 - (1.0 - t) * (1.0 - t)
+# --- Disegno ---------------------------------------------------------------
+# La spada è disegnata nei fotogrammi del cacciatore (sprite LPC, vedi PlayerVisual):
+# qui disegniamo solo gli effetti, cioè l'alone della carica e l'onda d'urto a terra.
+
+## Animazione del corpo da mostrare per la mossa in corso (vedi PlayerVisual).
+func body_animation() -> StringName:
+	if state != State.SWING or current_attack == null:
+		return &"slash"
+	match current_attack.swing_style:
+		AttackData.SwingStyle.RISING:
+			return &"backslash"
+		AttackData.SwingStyle.TACKLE:
+			return &"thrust"
+		AttackData.SwingStyle.ARC:
+			# Le combo alternano il verso: fendente e poi rovescio.
+			return &"slash" if _swing_sign > 0.0 else &"backslash"
+	return &"slash"
 
 
-static func _ease_in_out(t: float) -> float:
-	t = clampf(t, 0.0, 1.0)
-	return t * t * (3.0 - 2.0 * t)
+func _update_effects(delta: float) -> void:
+	_impact_left = maxf(_impact_left - delta, 0.0)
 
 
-# --- Disegno placeholder (forme geometriche, GDD 14) ---------------------------
-
-## Vista 3/4: la lama sta all'altezza delle mani; se punta "lontano" (verso l'alto dello
-## schermo) va disegnata dietro al corpo.
-func is_behind_user() -> bool:
-	return sin(rotation + _blade_angle) < -0.25
+func _start_impact() -> void:
+	_impact_at = global_position + Vector2.from_angle(rotation) * IMPACT_DISTANCE
+	_impact_left = 0.4
+	_impact_strength = 1.0 + 0.35 * maxi(_current_level - 1, 0)
+	sound_requested.emit(&"dig")
 
 
 func _draw() -> void:
-	# Solleva il disegno all'altezza delle mani, in coordinate dello schermo (non ruotate).
-	draw_set_transform(Oblique.lift(Vector2.ZERO, HAND_HEIGHT).rotated(-rotation))
-	var blade_color := Color(0.82, 0.85, 0.9)
-	var length := 120.0
-	match state:
-		State.IDLE:
-			_draw_blade(_blade_angle, lerpf(length, 75.0, _rest_amount()), blade_color.lerp(Color(0.6, 0.62, 0.68), _rest_amount()))
-		State.CHARGING:
-			var colors: Array[Color] = [Color(1, 0.95, 0.6), Color(1, 0.65, 0.2), Color(1, 0.25, 0.15)]
-			var glow := colors[clampi(_current_level - 1, 0, 2)]
-			var pulse := 0.5 + 0.5 * sin(charge_time * 18.0)
-			_draw_blade(_blade_angle, length, blade_color.lerp(glow, 0.5 + 0.5 * pulse))
-			draw_arc(Vector2.ZERO, 40.0 + 10.0 * _current_level, 0.0, TAU, 32, Color(glow, 0.35 + 0.3 * pulse), 3.0)
-		State.SWING:
-			var half := deg_to_rad(current_attack.arc_degrees) * 0.5
-			var reach := current_attack.reach
-			match phase:
-				Phase.STARTUP:
-					_draw_blade(_blade_angle, reach * 0.85, blade_color)
-				Phase.ACTIVE:
-					_draw_trail(-half * _swing_sign, _blade_angle, reach, Color(1, 1, 1, 0.45))
-					_draw_blade(_blade_angle, reach * 0.95, Color.WHITE)
-				Phase.RECOVERY:
-					var t := phase_time / maxf(current_attack.recovery, 0.001)
-					_draw_trail(-half * _swing_sign, half * _swing_sign, reach, Color(1, 1, 1, 0.3 * (1.0 - minf(t * 2.0, 1.0))))
-					_draw_blade(_blade_angle, lerpf(reach * 0.9, 75.0, clampf(t * 1.4 - 0.4, 0.0, 1.0)), blade_color)
+	# Disegniamo in coordinate dello schermo: annulliamo la rotazione del nodo.
+	draw_set_transform_matrix(Transform2D(-rotation, Vector2.ZERO))
+	_draw_impact()
+	if state == State.CHARGING:
+		var colors: Array[Color] = [Color(1, 0.95, 0.6), Color(1, 0.65, 0.2), Color(1, 0.3, 0.15)]
+		if _strong_charge:
+			# Carica forte: bagliore più acceso, tendente al bianco-azzurro.
+			colors = [Color(0.85, 0.95, 1.0), Color(0.6, 0.85, 1.0), Color(1.0, 1.0, 1.0)]
+		var glow := colors[clampi(_current_level - 1, 0, 2)]
+		var pulse := 0.5 + 0.5 * sin(charge_time * 18.0)
+		# Alone intorno al cacciatore che cresce con il livello di carica.
+		var center := Oblique.lift(Vector2.ZERO, HAND_HEIGHT)
+		draw_circle(center, 10.0 + 8.0 * _current_level, Color(glow, 0.12 + 0.12 * pulse))
+		draw_arc(center, 26.0 + 10.0 * _current_level, 0.0, TAU, 32, Color(glow, 0.35 + 0.3 * pulse), 3.0)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-## 0 = lama impugnata, 1 = lama in posa sulla schiena.
-func _rest_amount() -> float:
-	return 1.0 - clampf(absf(angle_difference(_blade_angle, deg_to_rad(REST_ANGLE))) / 1.5, 0.0, 1.0)
-
-
-func _draw_blade(angle: float, length: float, color: Color) -> void:
-	var dir := Vector2.from_angle(angle)
-	var normal := dir.orthogonal()
-	var base := dir * 18.0
-	var tip := dir * length
-	var pts := PackedVector2Array([base + normal * 7.0, tip + normal * 5.0, tip + dir * 14.0, tip - normal * 5.0, base - normal * 7.0])
-	draw_colored_polygon(pts, color)
-	draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.15, 0.15, 0.2), 2.0)
-	# Elsa
-	draw_line(base + normal * 14.0, base - normal * 14.0, Color(0.45, 0.3, 0.15), 6.0)
-
-
-func _draw_trail(from_angle: float, to_angle: float, radius: float, color: Color) -> void:
-	var a := minf(from_angle, to_angle)
-	var b := maxf(from_angle, to_angle)
-	if b - a < 0.01 or color.a <= 0.0:
+## Colpo discendente a terra: un'onda d'urto che si allarga e qualche sbuffo di polvere.
+func _draw_impact() -> void:
+	if _impact_left <= 0.0:
 		return
-	var pts := PackedVector2Array()
-	var steps := 16
-	for i in steps + 1:
-		pts.append(Vector2.from_angle(lerpf(a, b, float(i) / steps)) * radius)
-	for i in range(steps, -1, -1):
-		pts.append(Vector2.from_angle(lerpf(a, b, float(i) / steps)) * radius * 0.45)
-	draw_colored_polygon(pts, color)
+	var t := 1.0 - _impact_left / 0.4
+	var at := _impact_at - global_position
+	var radius := lerpf(20.0, 95.0, 1.0 - (1.0 - t) * (1.0 - t)) * _impact_strength
+	var ring := Oblique.ellipse(at, radius, radius * 0.5)
+	ring.append(ring[0])
+	draw_polyline(ring, Color(1.0, 0.95, 0.8, 0.8 * (1.0 - t)), 4.0 * (1.0 - t) + 1.0)
+	Oblique.draw_shadow(self, at, radius * 0.6, radius * 0.3, 0.25 * (1.0 - t))
+	for i in 7:
+		var dir := Vector2.from_angle(TAU * i / 7.0 + 0.4)
+		var puff := at + Vector2(dir.x, dir.y * 0.5) * radius * 0.8 + Vector2(0, -20.0 * t)
+		draw_circle(puff, lerpf(10.0, 4.0, t) * _impact_strength, Color(0.75, 0.65, 0.5, 0.6 * (1.0 - t)))

@@ -8,38 +8,42 @@ sotto le licenze originali indicate qui sotto (CC-BY-SA 3.0 / GPL 3.0, alcune an
 
 Composto con il [Universal LPC Spritesheet Character Generator](https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator) (commit `5062450da9`).
 
-- **body/bodies/male**
-  - Autori: bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike)
-  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
-  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-male-jumping-animation-by-durrani, https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle, https://opengameart.org/content/lpc-revised-character-basics, https://opengameart.org/content/lpc-be-seated, https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads, https://opengameart.org/content/lpc-jump-expanded, https://opengameart.org/content/lpc-character-bases
-- **legs/pants/male**
-  - Autori: bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
-  - Licenze: OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0
-  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-expanded-pants
-- **feet/boots/basic/male**
-  - Autori: JaidynReiman,bluecarrot16,Nila122
-  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0
-  - Fonti: https://opengameart.org/content/lpc-clothes-and-hair, https://opengameart.org/content/lpc-expanded-socks-shoes
-- **torso/armour/leather/male**
-  - Autori: Johannes Sjölund (wulax),bluecarrot16,JaidynReiman
-  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
-  - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-clothing-updates, https://opengameart.org/content/lpc-expanded-armor
-- **shoulders/pauldrons/male**
-  - Autori: Matthew Krohn (makrohn),Johannes Sjölund (wulax),bluecarrot16,JaidynReiman
-  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
-  - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, http://opengameart.org/content/lpc-clothing-updates
 - **arms/hands/gloves/male**
   - Autori: Michael Whitlock (bigbeargames),Matthew Krohn (makrohn),Johannes Sjölund (wulax),bluecarrot16,JaidynReiman
   - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
   - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, http://opengameart.org/content/lpc-clothing-updates
-- **head/heads/human/male**
-  - Autori: bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike)
+- **body/bodies/male**
+  - Autori: bluecarrot16,JaidynReiman,Benjamin K. Smith (BenCreating),Evert,Eliza Wyatt (ElizaWy),TheraHedwig,MuffinElZangano,Durrani,Johannes Sjölund (wulax),Stephen Challener (Redshrike)
   - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
-  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-character-bases
+  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-male-jumping-animation-by-durrani, https://opengameart.org/content/lpc-runcycle-and-diagonal-walkcycle, https://opengameart.org/content/lpc-revised-character-basics, https://opengameart.org/content/lpc-be-seated, https://opengameart.org/content/lpc-runcycle-for-male-muscular-and-pregnant-character-bases-with-modular-heads, https://opengameart.org/content/lpc-jump-expanded, https://opengameart.org/content/lpc-character-bases
+- **feet/boots/basic/male**
+  - Autori: JaidynReiman,bluecarrot16,Nila122
+  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 2.0,GPL 3.0
+  - Fonti: https://opengameart.org/content/lpc-clothes-and-hair, https://opengameart.org/content/lpc-expanded-socks-shoes
 - **hair/messy1/adult**
   - Autori: JaidynReiman,Manuel Riecke (MrBeast)
   - Licenze: CC-BY-SA 3.0,GPL 3.0
   - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-expanded-hair
+- **head/heads/human/male**
+  - Autori: bluecarrot16,Benjamin K. Smith (BenCreating),Stephen Challener (Redshrike)
+  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-character-bases
+- **legs/pants/male**
+  - Autori: bluecarrot16,JaidynReiman,ElizaWy,Matthew Krohn (makrohn),Johannes Sjölund (wulax),Stephen Challener (Redshrike)
+  - Licenze: OGA-BY 3.0,GPL 3.0,CC-BY-SA 3.0
+  - Fonti: https://opengameart.org/content/liberated-pixel-cup-lpc-base-assets-sprites-map-tiles, https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-expanded-pants
+- **shoulders/pauldrons/male**
+  - Autori: Matthew Krohn (makrohn),Johannes Sjölund (wulax),bluecarrot16,JaidynReiman
+  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+  - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, http://opengameart.org/content/lpc-clothing-updates
+- **torso/armour/leather/male**
+  - Autori: Johannes Sjölund (wulax),bluecarrot16,JaidynReiman
+  - Licenze: OGA-BY 3.0,CC-BY-SA 3.0,GPL 3.0
+  - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-clothing-updates, https://opengameart.org/content/lpc-expanded-armor
+- **weapon/sword/longsword**
+  - Autori: Johannes Sjölund (wulax), bluecarrot16
+  - Licenze: OGA-BY 3.0, CC-BY-SA 3.0
+  - Fonti: https://opengameart.org/content/lpc-medieval-fantasy-character-sprites, https://opengameart.org/content/lpc-extended-weapon-animations
 
 ## Gruvak (`gruvak/`)
 

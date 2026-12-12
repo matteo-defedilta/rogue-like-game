@@ -57,7 +57,8 @@ func _physics_process(delta: float) -> void:
 
 	if _screenshot_path != "" and not _screenshot_times.is_empty() and _time >= _screenshot_times[0]:
 		var shot_time: float = _screenshot_times.pop_front()
-		var path := _screenshot_path.replace("%t", str(roundi(shot_time)))
+		var label := str(roundi(shot_time)) if is_equal_approx(shot_time, roundf(shot_time)) else "%.2f" % shot_time
+		var path := _screenshot_path.replace("%t", label)
 		get_viewport().get_texture().get_image().save_png(path)
 		print("screenshot: ", path)
 
@@ -129,7 +130,15 @@ func _physics_process(delta: float) -> void:
 	# In posizione: mira al mostro e colpisci.
 	var aim := (monster.global_position + monster.facing * (140.0 if stunned else 0.0) - player.global_position).normalized()
 	_press_dir(aim * 0.3)
-	if stunned and player.weapon.charge_level() == 0 and not player.weapon.is_busy():
+	var sword := player.weapon as Greatsword
+	if sword != null and sword.state == Greatsword.State.SWING and (sword.current_attack in sword.charged or sword.current_attack in sword.strong_charged or sword.current_attack == sword.tackle):
+		# Catena dei caricati: caricato → Spallata → caricato forte (tenuto premuto).
+		if sword.current_attack in sword.charged or sword.current_attack in sword.strong_charged:
+			Input.action_press(&"heavy_attack")
+		elif sword.current_attack == sword.tackle:
+			_heavy_hold = true
+			Input.action_press(&"heavy_attack")
+	elif stunned and player.weapon.charge_level() == 0 and not player.weapon.is_busy():
 		_heavy_hold = true
 		Input.action_press(&"heavy_attack")
 	elif dist < 260.0 and opening:

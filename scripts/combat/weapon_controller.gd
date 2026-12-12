@@ -15,6 +15,9 @@ enum Pose { FREE, WINDUP, STRIKE, RECOVER }
 
 var data: WeaponData
 var rng: RandomNumberGenerator
+## Stamina di chi impugna l'arma (la imposta il giocatore). Le mosse con
+## `stamina_cost` la consumano; se è null le mosse sono gratis (es. nei test).
+var stamina: Stamina
 
 
 func setup(p_data: WeaponData, p_rng: RandomNumberGenerator) -> void:
@@ -69,9 +72,19 @@ func is_behind_user() -> bool:
 	return false
 
 
+## Animazione del corpo per la mossa in corso: &"slash", &"backslash" o &"thrust".
+func body_animation() -> StringName:
+	return &"slash"
+
+
 ## Posa del corpo in questo momento (FREE = cammina o sta fermo normalmente).
 func pose() -> Pose:
 	return Pose.FREE
+
+
+## Avanzamento (0..1) della fase corrente della posa: serve a scegliere il fotogramma giusto.
+func pose_progress() -> float:
+	return 0.0
 
 
 ## Livello di carica corrente (0 = nessuna carica). Usato dall'HUD.

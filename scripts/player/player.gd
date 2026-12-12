@@ -87,6 +87,7 @@ func equip(data: WeaponData, rng: RandomNumberGenerator) -> void:
 	weapon = data.scene.instantiate() as WeaponController
 	weapon_mount.add_child(weapon)
 	weapon.setup(data, rng)
+	weapon.stamina = stamina
 	weapon.hit_landed.connect(func(hit: HitData, hb: Hurtbox) -> void: attack_landed.emit(hit, hb))
 	weapon.sound_requested.connect(func(sound: StringName) -> void: sound_requested.emit(sound))
 	weapon.deflected.connect(_on_weapon_deflected)

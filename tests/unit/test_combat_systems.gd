@@ -122,4 +122,11 @@ func test_greatsword_combo_routes() -> void:
 	check(sword.next_in_combo(sword.finisher, light) == null, "il colpo discendente chiude la combo")
 	check(sword.finisher.motion_value > sword.sweep.motion_value, "il finale fa più danno della spazzata")
 	check(sword.rising.part_break_multiplier > sword.sweep.part_break_multiplier, "il montante rompe meglio le parti")
+	# Catena dei caricati: caricato → Spallata → caricato forte.
+	check_eq(sword.next_in_combo(sword.charged[2], heavy), sword.tackle, "caricato → R: spallata")
+	check_eq(sword.next_in_combo(sword.strong_charged[0], heavy), sword.tackle, "caricato forte → R: spallata")
+	check(sword.next_in_combo(sword.charged[0], light) == null, "dopo un caricato L non continua la catena")
+	check_eq(sword.strong_charged.size(), sword.charged.size(), "un caricato forte per ogni livello")
+	for i in sword.charged.size():
+		check(sword.strong_charged[i].motion_value > sword.charged[i].motion_value, "il caricato forte %d fa più danno" % (i + 1))
 	sword.free()
